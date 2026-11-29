@@ -425,6 +425,96 @@ ${[['修正結帳頁面金額計算錯誤', '陳', 'bg-amber-500', 'chenjh', '12
     </div>
   </div>`,
       },
+      {
+        name: '會議逐字稿',
+        en: 'Meeting Transcript',
+        tags: ['會議', '時間戳'],
+        spec: [
+          '會議逐字稿清單：每段發言左側為可點擊的時間戳（等寬字，點擊跳到該時間），右側為發言者頭像、姓名與內容。',
+          '目前正在播放的段落以淡主色底與左側主色邊條強調；AI 標記的重點句以 amber 底色螢光筆效果呈現。',
+          '頂部為播放進度條與總長度。',
+        ],
+        html: `<div class="w-[440px] max-w-full rounded-2xl border border-line bg-surface shadow-sm text-[13px]">
+    <div class="flex items-center gap-3 px-4 h-12 border-b border-line"><button type="button" aria-label="播放" class="w-8 h-8 rounded-full bg-ink text-canvas grid place-items-center text-xs"><i class="fa-solid fa-play ml-0.5"></i></button><div class="flex-1 h-1 rounded-full bg-subtle"><div class="h-full w-[38%] rounded-full bg-brand-600"></div></div><span class="font-mono text-[11px] text-ink-faint">12:04 / 31:40</span></div>
+    <div class="p-2 space-y-1">
+      ${[['10:12', '王', 'bg-sky-500', '王雅琪', '先確認一下這次改版的範圍，首頁和結帳頁都會一起上線嗎？', false, ''], ['11:48', '陳', 'bg-amber-500', '陳俊宏', '是的，<mark class="px-0.5 rounded bg-amber-300/50 text-ink">結帳頁預計 12 月 8 日前完成測試</mark>，首頁會早一週。', true, ''], ['12:30', '林', 'bg-pink-500', '林佳穎', '設計稿最後一版今天下午會更新到共用資料夾。', false, '']].map(([t, a, c, n, txt, now]) => `<div class="relative flex gap-3 p-2.5 rounded-lg ${now ? 'bg-brand-500/[.06] before:absolute before:left-0 before:inset-y-2 before:w-0.5 before:rounded before:bg-brand-600' : 'hover:bg-subtle/60'}"><button type="button" class="w-10 shrink-0 font-mono text-[11px] text-brand-600 dark:text-brand-400 hover:underline text-left pt-0.5">${t}</button><span class="w-6 h-6 shrink-0 rounded-full ${c} text-white grid place-items-center text-[10px]">${a}</span><div><p class="text-xs font-semibold text-ink">${n}</p><p class="mt-0.5 text-ink-soft leading-relaxed">${txt}</p></div></div>`).join('')}
+    </div>
+  </div>`,
+      },
+      {
+        name: '版本歷史',
+        en: 'Version History',
+        tags: ['版本', '還原'],
+        spec: [
+          '文件版本歷史側欄：依日期分組（今天、昨天），每個版本為時間、編輯者頭像與名稱、變更摘要。',
+          '目前版本標示「目前版本」主色徽章；選取中的歷史版本為淡主色底，並顯示「還原此版本」按鈕。',
+          '具名版本（例如「v2 定稿」）以 fa-bookmark 圖示與粗體名稱標示。',
+        ],
+        html: `<div class="w-80 rounded-2xl border border-line bg-surface shadow-sm text-[13px]">
+    <div class="flex items-center justify-between px-4 h-12 border-b border-line"><p class="font-semibold text-ink"><i class="fa-solid fa-clock-rotate-left mr-2 text-ink-faint"></i>版本歷史</p><button type="button" aria-label="關閉" class="w-7 h-7 rounded-lg text-ink-faint hover:bg-subtle"><i class="fa-solid fa-xmark text-xs"></i></button></div>
+    <div class="p-2">
+      <p class="px-2 pt-1 pb-1.5 text-[11px] font-semibold text-ink-faint">今天</p>
+      <div class="p-2.5 rounded-lg hover:bg-subtle/60"><p class="flex items-center gap-2"><span class="font-medium text-ink">14:32</span><span class="px-1.5 rounded bg-brand-600 text-white text-[10px]">目前版本</span></p><p class="mt-1 text-xs text-ink-faint"><span class="inline-block w-4 h-4 rounded-full bg-sky-500 align-middle mr-1"></span>王雅琪 · 修改第 3 段</p></div>
+      <div class="p-2.5 rounded-lg bg-brand-500/[.07]"><p class="flex items-center gap-2"><i class="fa-solid fa-bookmark text-[11px] text-amber-500"></i><span class="font-semibold text-ink">v2 定稿</span><span class="text-xs text-ink-faint">11:05</span></p><p class="mt-1 text-xs text-ink-faint"><span class="inline-block w-4 h-4 rounded-full bg-pink-500 align-middle mr-1"></span>林佳穎 · 新增結論與附錄</p><button type="button" class="mt-2 h-7 px-2.5 rounded-md bg-ink text-canvas text-xs font-medium"><i class="fa-solid fa-rotate-left mr-1"></i>還原此版本</button></div>
+      <p class="px-2 pt-3 pb-1.5 text-[11px] font-semibold text-ink-faint">昨天</p>
+      <div class="p-2.5 rounded-lg hover:bg-subtle/60"><p class="font-medium text-ink">17:48</p><p class="mt-1 text-xs text-ink-faint"><span class="inline-block w-4 h-4 rounded-full bg-amber-500 align-middle mr-1"></span>陳俊宏 · 建立文件</p></div>
+    </div>
+  </div>`,
+      },
+      {
+        name: '影片章節時間軸',
+        en: 'Video Chapters',
+        tags: ['影片', '章節'],
+        wide: true,
+        spec: [
+          '影片播放器下方的分段進度條：進度條依章節切成多段（段與段之間 2px 間隙），已播放部分為主色，hover 某段時該段變粗並在上方顯示章節名稱。',
+          '進度條下方為章節清單卡片，每張為縮圖（漸層）、時間與標題，目前章節有主色外框。',
+          '章節卡片可水平捲動。',
+        ],
+        html: `<div class="w-full max-w-3xl p-4 rounded-2xl bg-zinc-950 text-white">
+    <div class="aspect-[16/6] rounded-xl bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-600 grid place-items-center"><i class="fa-solid fa-circle-play text-5xl text-white/80"></i></div>
+    <div class="mt-3 flex gap-0.5 h-3 items-center">
+      ${[['開場', 10, 1], ['介面總覽', 22, 1], ['建立專案', 28, 0.4], ['邀請成員', 20, 0], ['結語', 20, 0]].map(([t, w, p]) => `<div class="group relative h-1 hover:h-2 transition-all rounded-full bg-white/25" style="width:${w}%"><div class="h-full rounded-full bg-indigo-400" style="width:${p * 100}%"></div><span class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-0.5 rounded bg-white text-zinc-900 text-[10px] whitespace-nowrap opacity-0 group-hover:opacity-100">${t}</span></div>`).join('')}
+    </div>
+    <div class="mt-4 flex gap-2.5 overflow-x-auto [scrollbar-width:none] text-xs">
+      ${[['0:00', '開場', 'from-sky-500 to-indigo-500'], ['0:42', '介面總覽', 'from-indigo-500 to-violet-500'], ['2:15', '建立專案', 'from-violet-500 to-fuchsia-500', true], ['4:05', '邀請成員', 'from-fuchsia-500 to-pink-500'], ['5:30', '結語', 'from-pink-500 to-orange-400']].map(([t, n, g, now]) => `<button type="button" class="shrink-0 w-32 text-left p-1.5 rounded-lg ${now ? 'ring-2 ring-indigo-400 bg-white/5' : 'hover:bg-white/5'}"><span class="block aspect-video rounded-md bg-gradient-to-br ${g}"></span><span class="block mt-1.5 font-mono text-[10px] text-indigo-300">${t}</span><span class="block text-white/90">${n}</span></button>`).join('')}
+    </div>
+  </div>`,
+      },
+      {
+        name: '營業時間表',
+        en: 'Business Hours',
+        tags: ['營業時間', '店家'],
+        spec: [
+          '店家資訊中的營業時間：頂部顯示 emerald 呼吸燈與「營業中 · 21:00 打烊」。',
+          '下方列出週一到週日的營業時段，今天（週二）整列為淡主色底並加粗；公休日以 rose 文字顯示「公休」；有兩個時段的日子分兩行顯示。',
+          '每列左側為星期、右側為時間，時間使用等寬數字。',
+        ],
+        html: `<div class="w-72 p-4 rounded-2xl border border-line bg-surface shadow-sm text-[13px]">
+    <p class="flex items-center gap-2 font-semibold text-ink"><span class="relative flex w-2 h-2"><span class="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-75"></span><span class="relative w-2 h-2 rounded-full bg-emerald-500"></span></span>營業中 <span class="font-normal text-ink-faint">· 21:00 打烊</span></p>
+    <dl class="mt-3 space-y-0.5 tabular-nums">
+      ${[['週一', '公休'], ['週二', '11:00 – 14:00|17:00 – 21:00', true], ['週三', '11:00 – 21:00'], ['週四', '11:00 – 21:00'], ['週五', '11:00 – 22:00'], ['週六', '10:00 – 22:00'], ['週日', '10:00 – 20:00']].map(([d, t, today]) => `<div class="flex justify-between gap-4 px-2.5 py-1.5 rounded-lg ${today ? 'bg-brand-500/[.07] font-semibold text-ink' : 'text-ink-soft'}"><dt>${d}${today ? '<span class="ml-1.5 text-[10px] font-normal text-brand-600 dark:text-brand-400">今天</span>' : ''}</dt><dd class="text-right ${t === '公休' ? 'text-rose-600 dark:text-rose-400' : ''}">${t.split('|').join('<br>')}</dd></div>`).join('')}
+    </dl>
+  </div>`,
+      },
+      {
+        name: '橫向路線圖卡片',
+        en: 'Scrollable Roadmap Cards',
+        tags: ['Roadmap', '水平捲動'],
+        wide: true,
+        spec: [
+          '可水平捲動的產品路線圖：上方一條細線貫穿，每個季度為一個節點，節點下方為該季度的卡片欄，欄內有數張功能卡。',
+          '功能卡顯示標題與狀態徽章（已上線 emerald、開發中 sky、規劃中 灰）；目前季度的節點為主色並帶「目前」標籤。',
+          '兩端以漸層遮罩淡出，提示可以捲動。',
+        ],
+        html: `<div class="w-full max-w-3xl p-5 rounded-2xl border border-line bg-surface shadow-sm">
+    <div class="overflow-x-auto [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_85%,transparent)]">
+      <div class="flex gap-4 w-max pr-10">
+        ${[['2026 Q2', [['協作白板', 'done'], ['深色模式', 'done']]], ['2026 Q3', [['行動 App', 'done'], ['AI 摘要', 'done']]], ['2026 Q4', [['SSO 登入', 'wip'], ['離線模式', 'wip'], ['範本市集', 'plan']], true], ['2027 Q1', [['API v3', 'plan'], ['自動化 2.0', 'plan']]]].map(([q, items, now]) => `<div class="w-52"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full ${now ? 'bg-brand-600 ring-4 ring-brand-500/20' : 'bg-line'}"></span><span class="text-xs font-semibold ${now ? 'text-brand-600 dark:text-brand-400' : 'text-ink-soft'}">${q}</span>${now ? '<span class="px-1.5 rounded bg-brand-600 text-white text-[10px]">目前</span>' : ''}<span class="flex-1 h-px bg-line"></span></div><div class="mt-3 space-y-2">${items.map(([t, s]) => `<div class="p-3 rounded-xl border border-line bg-surface"><p class="text-[13px] font-medium text-ink">${t}</p><span class="mt-1.5 inline-block px-1.5 py-px rounded text-[10px] font-medium ${s === 'done' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : s === 'wip' ? 'bg-sky-500/10 text-sky-700 dark:text-sky-400' : 'bg-subtle text-ink-faint'}">${s === 'done' ? '已上線' : s === 'wip' ? '開發中' : '規劃中'}</span></div>`).join('')}</div></div>`).join('')}
+      </div>
+    </div>
+  </div>`,
+      },
     ],
   });
 })();

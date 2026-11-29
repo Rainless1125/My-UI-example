@@ -516,6 +516,90 @@
     <label class="flex items-center gap-3.5 p-3.5 rounded-xl border border-line bg-surface cursor-pointer has-[:checked]:border-brand-500 has-[:checked]:bg-brand-500/[.04] has-[:checked]:ring-1 has-[:checked]:ring-brand-500 transition"><span class="w-10 h-7 rounded-md border border-line bg-surface grid place-items-center text-sm text-ink-soft"><i class="fa-solid fa-building-columns"></i></span><span class="flex-1"><span class="block text-sm font-medium text-ink">銀行轉帳</span><span class="block text-xs text-ink-faint">1–2 個工作天入帳</span></span><input type="radio" name="pay" class="appearance-none w-[18px] h-[18px] rounded-full border-[1.5px] border-line checked:border-brand-600 checked:border-[5px] transition-all"></label>
   </fieldset>`,
       },
+      {
+        name: '雙滑塊價格區間',
+        en: 'Dual Range Slider',
+        tags: ['滑桿', '篩選'],
+        spec: [
+          '同一條軌道上有兩個滑塊，分別控制最低價與最高價，兩滑塊之間的區段以主色填滿。',
+          '以兩個重疊的 range input 實作（軌道 pointer-events: none、只有滑塊可拖曳），兩者不能交錯。',
+          '上方顯示「NT$ 800 – NT$ 3,200」，下方為兩個可直接輸入的數字欄。',
+        ],
+        html: `<div class="w-80" data-dual style="--a:16%;--b:64%">
+    <div class="flex justify-between text-sm"><span class="font-medium text-ink">價格區間</span><span class="font-semibold text-ink tabular-nums" data-out>NT$ 800 – NT$ 3,200</span></div>
+    <div class="relative mt-4 h-5">
+      <div class="absolute top-1/2 -translate-y-1/2 inset-x-0 h-1.5 rounded-full bg-line"></div>
+      <div class="absolute top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-brand-600" style="left:var(--a);right:calc(100% - var(--b))"></div>
+      ${['800', '3200'].map((v, i) => `<input type="range" min="0" max="5000" step="100" value="${v}" aria-label="${i ? '最高價' : '最低價'}" oninput="const g=this.closest('[data-dual]'),r=g.querySelectorAll('input[type=range]');let a=+r[0].value,b=+r[1].value;if(a>b-200){if(this===r[0])r[0].value=a=b-200;else r[1].value=b=a+200}g.style.setProperty('--a',a/50+'%');g.style.setProperty('--b',b/50+'%');g.querySelector('[data-out]').textContent='NT$ '+a.toLocaleString()+' – NT$ '+b.toLocaleString()" class="absolute inset-0 w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-brand-600 [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:cursor-grab focus:outline-none">`).join('')}
+    </div>
+    <div class="mt-2 flex justify-between text-[11px] text-ink-faint"><span>NT$ 0</span><span>NT$ 5,000+</span></div>
+  </div>`,
+      },
+      {
+        name: '星期多選',
+        en: 'Weekday Picker',
+        tags: ['排程', '多選'],
+        spec: [
+          '七個 40px 圓形按鈕代表週日到週六，可多選；選取時為主色實心白字，未選取為白底細框灰字。',
+          '上方標題「重複」，下方以小字摘要目前選擇（例如「每週一、三、五」）。',
+          '每個按鈕帶 aria-pressed，鍵盤可切換。',
+        ],
+        html: `<div class="w-80">
+    <p class="text-sm font-medium text-ink">重複</p>
+    <div class="mt-3 flex justify-between">
+      ${['日', '一', '二', '三', '四', '五', '六'].map((d, i) => { const on = [1, 3, 5].includes(i); return `<button type="button" aria-pressed="${on}" aria-label="星期${d}" onclick="UIK.flip(this)" data-on="bg-brand-600 border-brand-600 text-white" data-off="bg-surface border-line text-ink-soft" class="w-10 h-10 rounded-full border text-sm font-medium transition ${on ? 'bg-brand-600 border-brand-600 text-white' : 'bg-surface border-line text-ink-soft'}">${d}</button>`; }).join('')}
+    </div>
+    <p class="mt-3 text-xs text-ink-faint"><i class="fa-solid fa-repeat mr-1"></i>每週一、三、五重複</p>
+  </div>`,
+      },
+      {
+        name: '加購項目選擇',
+        en: 'Add-on Selector',
+        tags: ['結帳', '加價購'],
+        spec: [
+          '結帳頁的加購清單：每列左側為核取方塊與圖示方塊，中間為項目名稱與說明，右側為「+NT$ 價格」。',
+          '勾選的列背景轉為淡主色、邊框為主色；底部顯示加購小計，隨勾選即時更新。',
+          '使用 has-[:checked] 控制選取樣式。',
+        ],
+        html: `<div class="w-[400px] max-w-full space-y-2" data-addon>
+    ${[['fa-shield-halved', '延長保固 2 年', '人為損壞也能維修', 590, true], ['fa-gift', '禮品包裝', '附手寫卡片', 80, false], ['fa-truck-fast', '隔日到貨', '下午 3 點前下單', 120, true]].map(([ic, n, d, p, on]) => `<label class="flex items-center gap-3 p-3 rounded-xl border border-line bg-surface cursor-pointer has-[:checked]:border-brand-500 has-[:checked]:bg-brand-500/[.05] transition"><input type="checkbox" value="${p}" ${on ? 'checked' : ''} onchange="const g=this.closest('[data-addon]');g.querySelector('[data-out]').textContent=[...g.querySelectorAll('input:checked')].reduce((s,i)=>s+ +i.value,0).toLocaleString()" class="w-4 h-4 accent-brand-600"><span class="w-9 h-9 rounded-lg bg-subtle text-ink-soft grid place-items-center"><i class="fa-solid ${ic} text-sm"></i></span><span class="flex-1"><span class="block text-sm font-medium text-ink">${n}</span><span class="block text-xs text-ink-faint">${d}</span></span><span class="text-sm font-semibold text-ink tabular-nums">+NT$ ${p}</span></label>`).join('')}
+    <p class="pt-2 flex justify-between text-sm"><span class="text-ink-soft">加購小計</span><span class="font-semibold text-ink tabular-nums">NT$ <span data-out>710</span></span></p>
+  </div>`,
+      },
+      {
+        name: '情境模式選擇',
+        en: 'Focus Mode Picker',
+        tags: ['單選', '狀態'],
+        spec: [
+          '四個並排的大型圖示選項卡：專注（fa-headphones）、會議中（fa-video）、休假（fa-umbrella-beach）、勿擾（fa-moon），每張卡片為圖示與名稱上下排列。',
+          '選取的卡片底色轉為該模式的主題色淡色並在右上角顯示小型 fa-circle-check，其餘為白底。',
+          '下方說明區顯示目前模式的狀態文字（例如「通知將延後到 16:00」）。',
+        ],
+        html: `<div class="w-[420px] max-w-full" data-pick data-on="ring-2 ring-brand-500 bg-brand-500/[.06]" data-off="ring-0 bg-surface">
+    <div class="grid grid-cols-4 gap-2">
+      ${[['fa-headphones', '專注', 'f', '通知將延後到 16:00'], ['fa-video', '會議中', 'm', '狀態顯示為會議中'], ['fa-umbrella-beach', '休假', 'v', '自動回覆已開啟'], ['fa-moon', '勿擾', 'd', '所有通知皆靜音']].map(([ic, n, k], i) => `<button type="button" data-item data-tab="${k}" ${i ? '' : 'aria-selected="true"'} onclick="UIK.pick(this)" class="group relative p-3 rounded-xl border border-line text-center transition ${i ? 'ring-0 bg-surface' : 'ring-2 ring-brand-500 bg-brand-500/[.06]'}"><i class="fa-solid fa-circle-check absolute right-1.5 top-1.5 text-[11px] text-brand-600 opacity-0 group-aria-selected:opacity-100 transition-opacity"></i><i class="fa-solid ${ic} text-lg text-ink-soft"></i><span class="block mt-2 text-xs font-medium text-ink">${n}</span></button>`).join('')}
+    </div>
+    ${[['f', '通知將延後到 16:00'], ['m', '狀態顯示為「會議中」，訊息不會跳出提醒'], ['v', '已開啟自動回覆，直到 11/30'], ['d', '所有通知皆靜音，緊急聯絡人除外']].map(([k, t], i) => `<p data-panel="${k}" class="${i ? 'hidden ' : ''}mt-3 text-xs text-ink-soft"><i class="fa-solid fa-circle-info mr-1 text-ink-faint"></i>${t}</p>`).join('')}
+  </div>`,
+      },
+      {
+        name: '字級調整控制',
+        en: 'Font Size Control',
+        tags: ['無障礙', '閱讀'],
+        spec: [
+          '閱讀設定中的字級調整：左右為「A-」「A+」按鈕，中間為目前字級（例如 16px）與五段刻度點，目前刻度為主色。',
+          '下方預覽段落的字級隨調整即時變化（14–22px），讓使用者看到實際效果。',
+          '整組放在白底圓角卡片中，按鈕到達上下限時停用。',
+        ],
+        html: `<div class="w-80 p-4 rounded-2xl border border-line bg-surface shadow-sm" data-fs="16">
+    <div class="flex items-center gap-3">
+      <button type="button" aria-label="縮小字級" onclick="const g=this.closest('[data-fs]'),v=Math.max(14,+g.dataset.fs-2);g.dataset.fs=v;g.querySelector('[data-prev]').style.fontSize=v+'px';g.querySelector('[data-out]').textContent=v+'px';g.querySelectorAll('[data-dot]').forEach((d,i)=>d.classList.toggle('bg-brand-600',14+i*2<=v))" class="w-9 h-9 rounded-lg border border-line text-xs font-semibold text-ink hover:bg-subtle">A-</button>
+      <div class="flex-1 text-center"><p class="text-sm font-semibold text-ink tabular-nums" data-out>16px</p><div class="mt-1.5 flex justify-center gap-1.5">${[14, 16, 18, 20, 22].map((s) => `<span data-dot class="w-1.5 h-1.5 rounded-full bg-line ${s <= 16 ? 'bg-brand-600' : ''}"></span>`).join('')}</div></div>
+      <button type="button" aria-label="放大字級" onclick="const g=this.closest('[data-fs]'),v=Math.min(22,+g.dataset.fs+2);g.dataset.fs=v;g.querySelector('[data-prev]').style.fontSize=v+'px';g.querySelector('[data-out]').textContent=v+'px';g.querySelectorAll('[data-dot]').forEach((d,i)=>d.classList.toggle('bg-brand-600',14+i*2<=v))" class="w-9 h-9 rounded-lg border border-line text-base font-semibold text-ink hover:bg-subtle">A+</button>
+    </div>
+    <p data-prev class="mt-4 p-3 rounded-lg bg-subtle text-ink-soft leading-relaxed transition-all" style="font-size:16px">好的介面設計，應該讓每個人都能舒適地閱讀。</p>
+  </div>`,
+      },
     ],
   });
 })();

@@ -537,5 +537,90 @@
   <p class="mt-4 text-sm text-ink-soft">處理中，請稍候</p>
 </div>`,
     },
+    {
+      name: '打字機載入文字',
+      en: 'Typewriter Loading Text',
+      tags: ['文字', '游標'],
+      spec: [
+        '終端機風格的載入訊息：深色卡片內以等寬字逐行顯示「$ 正在建置專案」等日誌，最後一行後方有閃爍的方塊游標。',
+        '已完成的行前方為 emerald fa-check，進行中的行為主色 fa-circle-notch 旋轉圖示。',
+        '游標以 animate-pulse 呈現閃爍，卡片頂部有三個圓點視窗按鈕。',
+      ],
+      html: `<div class="w-[380px] max-w-full rounded-xl bg-zinc-950 text-zinc-300 font-mono text-[12px] shadow-lift overflow-hidden">
+  <div class="flex gap-1.5 px-3 h-8 items-center border-b border-white/10"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span></div>
+  <div class="p-4 space-y-1.5">
+    <p><i class="fa-solid fa-check text-emerald-400 w-4"></i> 安裝相依套件 <span class="text-zinc-500">(12.4s)</span></p>
+    <p><i class="fa-solid fa-check text-emerald-400 w-4"></i> 型別檢查通過</p>
+    <p><i class="fa-solid fa-circle-notch fa-spin text-indigo-400 w-4"></i> 正在建置專案<span class="inline-block w-2 h-3.5 ml-1 align-middle bg-zinc-300 animate-pulse"></span></p>
+  </div>
+</div>`,
+    },
+    {
+      name: '彈跳方塊列',
+      en: 'Bouncing Blocks',
+      tags: ['Loader', '方塊'],
+      spec: [
+        '五個 10px 圓角方塊水平排列，依序上下彈跳（animate-bounce），每個延遲 0.1 秒形成波浪。',
+        '方塊顏色由 indigo 漸變到 pink，下方為「載入中」小字。',
+        '提供 role="status" 與 sr-only 文字。',
+      ],
+      html: `<div role="status" class="text-center">
+  <div class="flex items-end gap-1.5 h-8">${['bg-indigo-500', 'bg-violet-500', 'bg-purple-500', 'bg-fuchsia-500', 'bg-pink-500'].map((c, i) => `<span class="w-2.5 h-2.5 rounded-[3px] ${c} animate-bounce" style="animation-delay:${i * 0.1}s"></span>`).join('')}</div>
+  <p class="mt-2 text-xs text-ink-faint">載入中</p>
+</div>`,
+    },
+    {
+      name: '下載速度卡',
+      en: 'Download Speed Card',
+      tags: ['下載', '可暫停'],
+      spec: [
+        '下載管理卡片：左側為檔案圖示，中間為檔名、進度條與「1.2 GB / 3.8 GB · 24.6 MB/s · 剩餘 1 分 46 秒」。',
+        '右側為暫停 / 繼續切換按鈕（fa-pause ⇄ fa-play）與取消按鈕；暫停時進度條轉為 amber 並停止條紋動畫。',
+        '進度條帶有斜條紋流動動畫表示正在下載。',
+      ],
+      html: `<div class="w-[400px] max-w-full flex items-center gap-3 p-4 rounded-2xl border border-line bg-surface shadow-sm group" aria-pressed="false" data-on="" data-off="">
+  <span class="w-10 h-10 shrink-0 rounded-xl bg-indigo-500/10 text-indigo-600 grid place-items-center"><i class="fa-solid fa-compact-disc"></i></span>
+  <div class="flex-1 min-w-0">
+    <p class="text-sm font-medium text-ink truncate">design-assets-2026.dmg</p>
+    <div class="mt-1.5 h-1.5 rounded-full bg-subtle overflow-hidden"><div class="h-full w-[32%] rounded-full bg-brand-600 bg-[repeating-linear-gradient(45deg,rgb(255_255_255/.25)_0,rgb(255_255_255/.25)_.375rem,transparent_.375rem,transparent_.75rem)] bg-[length:1.5rem_1.5rem] animate-stripes group-aria-pressed:bg-amber-500 group-aria-pressed:[animation-play-state:paused]"></div></div>
+    <p class="mt-1 text-[11px] text-ink-faint tabular-nums">1.2 GB / 3.8 GB · <span class="group-aria-pressed:hidden">24.6 MB/s · 剩餘 1 分 46 秒</span><span class="hidden group-aria-pressed:inline text-amber-600">已暫停</span></p>
+  </div>
+  <button type="button" aria-label="暫停或繼續" onclick="UIK.flip(this.closest('.group'))" class="w-8 h-8 rounded-lg grid place-items-center text-ink-soft hover:bg-subtle"><i data-swap="fa-pause fa-play" class="fa-solid fa-pause text-sm"></i></button>
+  <button type="button" aria-label="取消" class="w-8 h-8 rounded-lg grid place-items-center text-ink-faint hover:bg-subtle"><i class="fa-solid fa-xmark text-sm"></i></button>
+</div>`,
+    },
+    {
+      name: '卡片載入遮罩',
+      en: 'Card Loading Overlay',
+      tags: ['遮罩', '區塊載入'],
+      spec: [
+        '在既有內容的卡片上方覆蓋一層半透明遮罩（頁面底色 70% 並輕微模糊），中央為旋轉圓環與「正在更新報表…」文字。',
+        '底層卡片內容保持可見但變淡，讓使用者知道是哪一區正在重新載入。',
+        '遮罩只覆蓋單一卡片，不阻擋頁面其他區塊。',
+      ],
+      html: `<div class="relative w-80 p-5 rounded-2xl border border-line bg-surface shadow-sm" aria-busy="true">
+  <p class="text-xs text-ink-faint">本週營收</p>
+  <p class="mt-1 text-3xl font-bold text-ink tabular-nums">$128,400</p>
+  <div class="mt-4 flex items-end gap-1.5 h-20">${[40, 55, 48, 70, 62, 80, 74].map((h) => `<span class="flex-1 rounded-t bg-brand-500/30" style="height:${h}%"></span>`).join('')}</div>
+  <div class="absolute inset-0 rounded-2xl bg-canvas/70 backdrop-blur-[1.5px] grid place-items-center">
+    <div class="text-center"><span class="mx-auto block w-8 h-8 rounded-full border-[3px] border-brand-500/20 border-t-brand-600 animate-spin"></span><p class="mt-3 text-xs font-medium text-ink-soft">正在更新報表…</p></div>
+  </div>
+</div>`,
+    },
+    {
+      name: '液位填充百分比',
+      en: 'Liquid Fill Percentage',
+      tags: ['百分比', '文字效果'],
+      spec: [
+        '大字百分比「64%」以文字填充效果表示進度：文字下方 64% 為主色，上方為淡灰色（以垂直漸層硬邊搭配 background-clip: text 實作）。',
+        '數字下方為「同步進度」標籤與細進度條，兩者比例一致。',
+        '字級 72px、字重 800、字距緊密。',
+      ],
+      html: `<div class="text-center">
+  <p class="text-7xl font-extrabold tracking-tighter tabular-nums bg-[linear-gradient(to_top,#4f46e5_64%,rgb(var(--line))_64%)] bg-clip-text text-transparent">64%</p>
+  <p class="mt-1 text-sm text-ink-soft">同步進度</p>
+  <div class="mt-3 w-48 h-1.5 mx-auto rounded-full bg-subtle"><div class="h-full w-[64%] rounded-full bg-brand-600"></div></div>
+</div>`,
+    },
   ],
 });

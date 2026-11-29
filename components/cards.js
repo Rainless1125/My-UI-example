@@ -597,5 +597,107 @@
   <div class="mt-4 flex items-center justify-between"><span class="text-xs text-ink-faint"><i class="fa-regular fa-clock mr-1"></i>剩餘約 2 小時</span><button type="button" class="h-8 px-3.5 rounded-lg bg-ink text-canvas text-xs font-medium hover:opacity-85"><i class="fa-solid fa-play text-[10px] mr-1.5"></i>繼續學習</button></div>
 </div>`,
     },
+    {
+      name: '住宿房源卡',
+      en: 'Stay Listing Card',
+      tags: ['旅遊', '訂房'],
+      spec: [
+        '上方 4:3 圖片區（漸層示意），左上角白底「超讚房東」徽章，右上角圓形收藏按鈕，底部中央有輪播小圓點。',
+        '下方第一列為地點（粗體）與右側 fa-star 評分；接著為房型與日期灰字；最後一列為「NT$ 3,280 / 晚」，價格粗體。',
+        '卡片本身無外框，圖片圓角 16px，hover 時圖片輕微放大。',
+      ],
+      html: `<a href="#" onclick="return false" class="group block w-64">
+  <div class="relative aspect-[4/3] rounded-2xl overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-sky-300 via-teal-300 to-emerald-400 transition-transform duration-500 group-hover:scale-105 grid place-items-center"><i class="fa-solid fa-house-chimney text-5xl text-white/60"></i></div>
+    <span class="absolute left-3 top-3 px-2 py-1 rounded-md bg-white/95 text-[11px] font-semibold text-zinc-900 shadow-sm">超讚房東</span>
+    <button type="button" aria-label="收藏" onclick="event.preventDefault();UIK.flip(this)" data-on="text-rose-500" data-off="text-white" class="absolute right-3 top-3 text-white text-lg drop-shadow"><i data-swap="fa-regular fa-solid" class="fa-regular fa-heart"></i></button>
+    <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white"></span><span class="w-1.5 h-1.5 rounded-full bg-white/60"></span><span class="w-1.5 h-1.5 rounded-full bg-white/60"></span></div>
+  </div>
+  <div class="mt-3 flex items-start justify-between gap-2"><p class="font-semibold text-ink">花蓮・七星潭海景</p><span class="text-sm text-ink shrink-0"><i class="fa-solid fa-star text-xs"></i> 4.92</span></div>
+  <p class="text-sm text-ink-faint">整套木屋 · 12 月 6 日 – 8 日</p>
+  <p class="mt-1 text-sm text-ink"><span class="font-semibold">NT$ 3,280</span> / 晚</p>
+</a>`,
+    },
+    {
+      name: '食譜卡',
+      en: 'Recipe Card',
+      tags: ['美食', '內容'],
+      spec: [
+        '上方為 16:10 封面（暖色漸層與 fa-bowl-food 圖示），封面右下角疊放圓形難易度徽章。',
+        '下方為料理名稱與作者，接著是三格資訊列：烹調時間（fa-clock）、份量（fa-user-group）、熱量（fa-fire-flame-curved），三格以分隔線隔開。',
+        '底部為「開始料理」全寬按鈕與收藏圖示按鈕。',
+      ],
+      html: `<div class="w-72 rounded-2xl border border-line bg-surface shadow-sm overflow-hidden">
+  <div class="relative aspect-[16/10] bg-gradient-to-br from-amber-200 via-orange-300 to-rose-400 dark:from-amber-500/40 dark:to-rose-500/40 grid place-items-center"><i class="fa-solid fa-bowl-food text-5xl text-white/70"></i><span class="absolute right-3 -bottom-4 w-12 h-12 rounded-full bg-surface border border-line shadow-soft grid place-items-center text-center leading-none"><span class="text-[10px] font-semibold text-emerald-600">簡單</span></span></div>
+  <div class="p-4 pt-5">
+    <h4 class="font-semibold text-ink">番茄燉牛肉</h4>
+    <p class="text-xs text-ink-faint">by 阿慧的廚房</p>
+    <div class="mt-4 grid grid-cols-3 divide-x divide-line text-center text-xs">
+      <div><i class="fa-regular fa-clock text-ink-faint"></i><p class="mt-1 font-semibold text-ink">90 分</p></div>
+      <div><i class="fa-solid fa-user-group text-ink-faint"></i><p class="mt-1 font-semibold text-ink">4 人份</p></div>
+      <div><i class="fa-solid fa-fire-flame-curved text-ink-faint"></i><p class="mt-1 font-semibold text-ink">520 卡</p></div>
+    </div>
+    <div class="mt-4 flex gap-2"><button type="button" class="flex-1 h-10 rounded-[10px] bg-ink text-canvas text-sm font-medium">開始料理</button><button type="button" aria-label="收藏食譜" class="w-10 h-10 rounded-[10px] border border-line text-ink-soft hover:text-ink"><i class="fa-regular fa-bookmark"></i></button></div>
+  </div>
+</div>`,
+    },
+    {
+      name: 'A/B 測試結果卡',
+      en: 'A/B Test Result Card',
+      tags: ['實驗', '數據'],
+      spec: [
+        '卡片頂部為實驗名稱與「已達顯著」emerald 徽章，下方並列兩個版本（A 原版、B 新版）的轉換率，勝出版本有主色外框與 fa-trophy。',
+        '每個版本下方為細長條顯示轉換率比例；底部列出提升幅度（+18.4%）、信心水準（97%）與樣本數。',
+        '數字皆使用等寬字。',
+      ],
+      html: `<div class="w-[380px] max-w-full p-5 rounded-2xl border border-line bg-surface shadow-sm">
+  <div class="flex items-center justify-between"><p class="text-sm font-semibold text-ink">結帳按鈕文案測試</p><span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[11px] font-medium"><i class="fa-solid fa-circle-check mr-1"></i>已達顯著</span></div>
+  <div class="mt-4 grid grid-cols-2 gap-3">
+    <div class="p-3 rounded-xl border border-line"><p class="text-xs text-ink-faint">A · 原版</p><p class="mt-1 text-2xl font-bold text-ink tabular-nums">3.8%</p><div class="mt-2 h-1.5 rounded-full bg-subtle"><div class="h-full w-[38%] rounded-full bg-ink-faint"></div></div></div>
+    <div class="relative p-3 rounded-xl border-2 border-brand-500 bg-brand-500/[.04]"><i class="fa-solid fa-trophy absolute right-3 top-3 text-amber-500"></i><p class="text-xs text-brand-600 dark:text-brand-400 font-medium">B · 新版</p><p class="mt-1 text-2xl font-bold text-ink tabular-nums">4.5%</p><div class="mt-2 h-1.5 rounded-full bg-subtle"><div class="h-full w-[45%] rounded-full bg-brand-600"></div></div></div>
+  </div>
+  <dl class="mt-4 grid grid-cols-3 gap-2 text-center text-xs"><div><dt class="text-ink-faint">提升</dt><dd class="font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">+18.4%</dd></div><div><dt class="text-ink-faint">信心水準</dt><dd class="font-semibold text-ink tabular-nums">97%</dd></div><div><dt class="text-ink-faint">樣本數</dt><dd class="font-semibold text-ink tabular-nums">24,180</dd></div></dl>
+</div>`,
+    },
+    {
+      name: '程式碼儲存庫卡',
+      en: 'Repository Card',
+      tags: ['開發者', 'GitHub'],
+      spec: [
+        '開發者平台的儲存庫卡片：頂部為 fa-book-bookmark 圖示、主色儲存庫名稱與「Public」外框小徽章。',
+        '中間為一到兩行描述與數個主題標籤（淡主色膠囊）；底部為語言色點與名稱、fa-star 星數、fa-code-fork 分支數與更新時間。',
+        '右上角為「Star」外框小按鈕，點擊可切換為已加星。',
+      ],
+      html: `<div class="w-[380px] max-w-full p-4 rounded-xl border border-line bg-surface">
+  <div class="flex items-start gap-2">
+    <i class="fa-solid fa-book-bookmark mt-1 text-ink-faint text-sm"></i>
+    <a href="#" onclick="return false" class="font-semibold text-brand-600 dark:text-brand-400 hover:underline">atlas / ui-kit</a>
+    <span class="px-1.5 rounded-full border border-line text-[10px] text-ink-faint leading-[18px]">Public</span>
+    <button type="button" aria-pressed="false" onclick="UIK.flip(this)" data-on="bg-amber-500/10 border-amber-500/40" data-off="bg-surface border-line" class="ml-auto h-7 px-2.5 rounded-md border border-line bg-surface text-xs font-medium text-ink"><i data-swap="fa-regular fa-solid text-amber-500" class="fa-regular fa-star mr-1"></i><span data-alt="Starred">Star</span></button>
+  </div>
+  <p class="mt-2 text-sm text-ink-soft">現代化網頁 UI 元件庫，附 AI 提示詞與深色模式支援。</p>
+  <div class="mt-3 flex flex-wrap gap-1.5">${['design-system', 'tailwindcss', 'components'].map((t) => `<span class="px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-300 text-[11px] font-medium">${t}</span>`).join('')}</div>
+  <div class="mt-4 flex items-center gap-4 text-xs text-ink-faint"><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#f1e05a]"></span>JavaScript</span><span><i class="fa-regular fa-star mr-1"></i>2.4k</span><span><i class="fa-solid fa-code-fork mr-1"></i>318</span><span>2 天前更新</span></div>
+</div>`,
+    },
+    {
+      name: '優惠券卡',
+      en: 'Coupon Card',
+      tags: ['促銷', '票券'],
+      spec: [
+        '票券造型的優惠券：左側為主色區塊顯示大字折扣「85 折」，右側為白底說明區，兩者之間以虛線分隔，分隔線上下各有一個半圓缺口（與背景同色的圓形）。',
+        '右側包含使用條件、到期日（fa-calendar）與優惠碼（等寬字虛線框）及複製按鈕。',
+        '整張卡片圓角 14px、柔和陰影。',
+      ],
+      html: `<div class="relative w-[380px] max-w-full flex rounded-[14px] bg-surface shadow-lift">
+  <div class="w-28 shrink-0 rounded-l-[14px] bg-gradient-to-br from-brand-600 to-violet-600 text-white grid place-items-center text-center"><div><p class="text-3xl font-bold">85<span class="text-base">折</span></p><p class="text-[10px] text-white/75">全站適用</p></div></div>
+  <div class="relative flex-1 p-4 border-l-2 border-dashed border-line">
+    <span class="absolute -left-[9px] -top-2 w-4 h-4 rounded-full bg-canvas"></span><span class="absolute -left-[9px] -bottom-2 w-4 h-4 rounded-full bg-canvas"></span>
+    <p class="text-sm font-semibold text-ink">冬季新品優惠</p>
+    <p class="text-xs text-ink-faint">滿 NT$ 1,500 可用 · <i class="fa-regular fa-calendar"></i> 至 12/31</p>
+    <div class="mt-3 flex items-center gap-2"><span class="flex-1 h-8 px-2 rounded-md border border-dashed border-brand-500/50 bg-brand-500/[.05] grid place-items-center font-mono text-sm font-semibold tracking-wider text-brand-700 dark:text-brand-300">WINTER85</span><button type="button" onclick="UIK.copy(this,'WINTER85')" class="h-8 px-3 rounded-md bg-ink text-canvas text-xs font-medium"><i class="fa-regular fa-copy mr-1"></i>複製</button></div>
+  </div>
+</div>`,
+    },
   ],
 });

@@ -394,5 +394,90 @@ ${[['設計系統', '如何建立可擴充的色彩 Token', 'from-indigo-300 to-
   <div class="space-y-3">${[['-40%', '產品交付時間'], ['3 倍', '團隊產能提升'], ['98%', '員工滿意度']].map(([n, d]) => `<div class="p-5 rounded-2xl bg-subtle/70"><p class="text-3xl font-bold tracking-tight text-brand-600 dark:text-brand-400 tabular-nums">${n}</p><p class="mt-1 text-sm text-ink-soft">${d}</p></div>`).join('')}</div>
 </section>`,
     },
+    {
+      name: '新品發表倒數區塊',
+      en: 'Launch Countdown Section',
+      tags: ['倒數', '發表會'],
+      wide: true,
+      spec: [
+        '深色背景的產品發表預告區塊：頂部為「12 月 12 日 線上發表」膠囊，大標題與說明置中。',
+        '中間為四格倒數（天、時、分、秒），每格為半透明白色方塊與大字等寬數字。',
+        '下方為電子郵件輸入與「提醒我」按鈕，背景有主色與 fuchsia 的模糊光斑。',
+      ],
+      html: `<section class="relative w-full max-w-4xl px-6 py-12 rounded-3xl bg-zinc-950 text-white text-center overflow-hidden">
+  <div class="absolute left-1/4 -top-20 w-72 h-72 rounded-full bg-indigo-600/40 blur-3xl"></div><div class="absolute right-1/4 -bottom-24 w-72 h-72 rounded-full bg-fuchsia-600/30 blur-3xl"></div>
+  <div class="relative">
+    <span class="inline-flex items-center gap-2 h-7 px-3 rounded-full bg-white/10 border border-white/15 text-xs"><i class="fa-solid fa-calendar-day text-indigo-300"></i>12 月 12 日 線上發表</span>
+    <h2 class="mt-5 text-3xl sm:text-4xl font-bold tracking-tight">全新一代 Atlas 即將登場</h2>
+    <p class="mt-3 text-zinc-400">更快、更聰明，重新定義團隊協作的方式。</p>
+    <div class="mt-8 flex justify-center gap-3">${[['13', '天'], ['08', '時'], ['42', '分'], ['16', '秒']].map(([n, u]) => `<div class="w-20 py-3 rounded-2xl bg-white/[.07] border border-white/10"><p class="text-3xl font-bold font-mono tabular-nums">${n}</p><p class="text-[11px] text-zinc-400">${u}</p></div>`).join('')}</div>
+    <form onsubmit="event.preventDefault()" class="mt-8 mx-auto max-w-sm flex gap-2"><input type="email" placeholder="輸入電子郵件" class="flex-1 min-w-0 h-11 px-4 rounded-xl bg-white/10 border border-white/15 text-sm placeholder:text-zinc-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/30"><button type="submit" class="h-11 px-5 rounded-xl bg-white text-zinc-900 text-sm font-semibold"><i class="fa-regular fa-bell mr-1.5"></i>提醒我</button></form>
+  </div>
+</section>`,
+    },
+    {
+      name: '使用情境分頁區塊',
+      en: 'Use Case Tabs Section',
+      tags: ['情境', '分頁'],
+      wide: true,
+      spec: [
+        '區塊標題「適合每一種團隊」，下方為使用情境分頁（行銷、工程、設計、業務），分頁為膠囊樣式並附圖示。',
+        '切換分頁時下方內容區切換：左側為該情境的標題、說明與三個 fa-check 重點，右側為對應主題色的介面示意卡。',
+        '內容以 data-panel 切換，不重新載入頁面。',
+      ],
+      html: `<section class="w-full max-w-4xl p-8 sm:p-10 rounded-3xl border border-line bg-surface" data-pick data-on="bg-ink text-canvas" data-off="bg-subtle text-ink-soft">
+  <h2 class="text-center text-2xl sm:text-3xl font-bold tracking-tight text-ink">適合每一種團隊</h2>
+  <div class="mt-6 flex flex-wrap justify-center gap-2 text-sm font-medium">${[['m', 'fa-bullhorn', '行銷'], ['e', 'fa-code', '工程'], ['d', 'fa-pen-nib', '設計'], ['s', 'fa-handshake', '業務']].map(([k, ic, t], i) => `<button type="button" data-item data-tab="${k}" ${i ? '' : 'aria-selected="true"'} onclick="UIK.pick(this)" class="h-9 px-4 rounded-full ${i ? 'bg-subtle text-ink-soft' : 'bg-ink text-canvas'} transition"><i class="fa-solid ${ic} mr-2 text-xs"></i>${t}</button>`).join('')}</div>
+  ${[['m', '行銷團隊', '從活動企劃到成效追蹤，所有素材與排程都在同一處。', ['內容行事曆', '素材審核流程', '成效儀表板'], 'from-pink-100 to-orange-100 dark:from-pink-500/20 dark:to-orange-500/20'], ['e', '工程團隊', '串接 GitHub 與 CI，自動同步任務狀態與發布紀錄。', ['衝刺規劃', 'PR 自動連結', '錯誤追蹤'], 'from-sky-100 to-indigo-100 dark:from-sky-500/20 dark:to-indigo-500/20'], ['d', '設計團隊', '設計稿、回饋與交付規格集中管理，不再四處找檔案。', ['Figma 嵌入', '行內標註', '交付清單'], 'from-violet-100 to-fuchsia-100 dark:from-violet-500/20 dark:to-fuchsia-500/20'], ['s', '業務團隊', '客戶資訊、報價與合約進度一目了然。', ['客戶管線', '報價範本', '業績報表'], 'from-emerald-100 to-teal-100 dark:from-emerald-500/20 dark:to-teal-500/20']].map(([k, t, d, list, g], i) => `<div data-panel="${k}" class="${i ? 'hidden ' : ''}mt-8 grid md:grid-cols-2 gap-8 items-center"><div><h3 class="text-xl font-bold text-ink">${t}</h3><p class="mt-2 text-ink-soft">${d}</p><ul class="mt-4 space-y-2 text-sm text-ink">${list.map((x) => `<li><i class="fa-solid fa-check text-emerald-500 mr-2"></i>${x}</li>`).join('')}</ul></div><div class="aspect-[4/3] rounded-2xl bg-gradient-to-br ${g} p-6 grid place-items-center"><div class="w-full max-w-[240px] p-4 rounded-xl bg-surface shadow-lift space-y-2"><span class="block h-2 w-24 rounded bg-subtle"></span><span class="block h-12 rounded-lg bg-subtle"></span><div class="grid grid-cols-3 gap-1.5"><span class="h-8 rounded bg-subtle"></span><span class="h-8 rounded bg-subtle"></span><span class="h-8 rounded bg-brand-500/20"></span></div></div></div></div>`).join('')}
+</section>`,
+    },
+    {
+      name: '安全與合規區塊',
+      en: 'Security & Compliance',
+      tags: ['信任', '認證'],
+      wide: true,
+      spec: [
+        '左側為 fa-shield-halved 大圖示、標題「企業級的安全標準」與說明，以及「查看安全白皮書」連結。',
+        '右側為 2 × 2 的認證徽章卡片（SOC 2 Type II、ISO 27001、GDPR、99.99% SLA），每張為圓形圖示、名稱與一行說明。',
+        '整個區塊為淺灰底，徽章卡片為白底細框。',
+      ],
+      html: `<section class="w-full max-w-4xl grid md:grid-cols-2 gap-8 items-center p-8 sm:p-10 rounded-3xl bg-subtle/70 border border-line">
+  <div><span class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-600 grid place-items-center text-xl"><i class="fa-solid fa-shield-halved"></i></span><h2 class="mt-5 text-2xl sm:text-3xl font-bold tracking-tight text-ink">企業級的安全標準</h2><p class="mt-3 text-ink-soft">資料全程加密、定期第三方稽核，並提供完整的存取紀錄與權限控管。</p><a href="#" onclick="return false" class="mt-5 inline-block text-sm font-semibold text-ink hover:underline"><i class="fa-regular fa-file-lines mr-1.5"></i>查看安全白皮書</a></div>
+  <div class="grid grid-cols-2 gap-3">${[['fa-certificate', 'SOC 2 Type II', '年度獨立稽核'], ['fa-award', 'ISO 27001', '資訊安全管理'], ['fa-scale-balanced', 'GDPR', '符合歐盟個資規範'], ['fa-server', '99.99% SLA', '服務可用率保證']].map(([ic, t, d]) => `<div class="p-4 rounded-2xl border border-line bg-surface"><span class="w-9 h-9 rounded-full bg-subtle text-ink-soft grid place-items-center"><i class="fa-solid ${ic} text-sm"></i></span><p class="mt-3 text-sm font-semibold text-ink">${t}</p><p class="text-xs text-ink-faint">${d}</p></div>`).join('')}</div>
+</section>`,
+    },
+    {
+      name: '媒體報導區塊',
+      en: 'Press Mentions',
+      tags: ['媒體', '社會證明'],
+      wide: true,
+      spec: [
+        '標題「媒體報導」下方為三欄引言卡片，每張卡片頂部為媒體名稱（以粗體文字商標呈現），下方為斜體引言與發布日期。',
+        '卡片 hover 時邊框加深並出現「閱讀全文」與 fa-arrow-up-right-from-square 外部連結圖示。',
+        '區塊底部為一排較小的灰階媒體名稱。',
+      ],
+      html: `<section class="w-full max-w-4xl p-8 sm:p-10 rounded-3xl border border-line bg-surface">
+  <h2 class="text-center text-2xl font-bold tracking-tight text-ink">媒體報導</h2>
+  <div class="mt-8 grid sm:grid-cols-3 gap-4">${[['TechDaily', '「重新定義了中小企業的協作方式，介面簡潔得令人驚豔。」', '2026/10/18', 'font-serif'], ['創業週刊', '「年度最值得關注的台灣 SaaS 新創之一。」', '2026/09/02', 'font-black tracking-tight'], ['Design Weekly', '「少數真正理解設計師工作流程的工具。」', '2026/08/21', 'font-light uppercase tracking-[.2em] text-sm']].map(([m, q, d, f]) => `<a href="#" onclick="return false" class="group p-5 rounded-2xl border border-line hover:border-ink-faint/60 transition"><p class="text-lg text-ink ${f}">${m}</p><blockquote class="mt-3 text-sm italic text-ink-soft leading-relaxed">${q}</blockquote><p class="mt-4 flex items-center justify-between text-xs text-ink-faint">${d}<span class="opacity-0 group-hover:opacity-100 transition text-ink font-medium">閱讀全文 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></span></p></a>`).join('')}</div>
+  <div class="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm font-semibold text-ink-faint/70">${['數位時代', 'Inside', 'TechOrange', '經理人', 'Meet 創業小聚'].map((t) => `<span>${t}</span>`).join('')}</div>
+</section>`,
+    },
+    {
+      name: '職缺列表區塊',
+      en: 'Careers Section',
+      tags: ['徵才', '列表'],
+      wide: true,
+      spec: [
+        '頂部為標題「加入我們」、說明與部門篩選膠囊（全部、工程、設計、行銷），選取的膠囊為深色。',
+        '下方為職缺列表，每列為職稱、部門與地點（fa-location-dot）、工作型態標籤，右側為 fa-arrow-right，整列可點擊。',
+        '列 hover 時背景淺灰、箭頭右移；列表底部顯示「沒有適合的職缺？寄履歷給我們」。',
+      ],
+      html: `<section class="w-full max-w-4xl p-8 sm:p-10 rounded-3xl border border-line bg-surface">
+  <div class="flex flex-wrap items-end justify-between gap-4"><div><h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">加入我們</h2><p class="mt-2 text-ink-soft">我們正在尋找熱愛打造好產品的夥伴。</p></div>
+    <div data-pick data-on="bg-ink text-canvas" data-off="bg-subtle text-ink-soft" class="flex flex-wrap gap-1.5 text-[13px] font-medium">${['全部', '工程', '設計', '行銷'].map((t, i) => `<button type="button" data-item ${i ? '' : 'aria-selected="true"'} onclick="UIK.pick(this)" class="h-8 px-3.5 rounded-full ${i ? 'bg-subtle text-ink-soft' : 'bg-ink text-canvas'}">${t}</button>`).join('')}</div></div>
+  <div class="mt-6 divide-y divide-line border-y border-line">${[['資深前端工程師', '工程', '台北', '全職'], ['產品設計師', '設計', '台北 / 遠端', '全職'], ['成長行銷經理', '行銷', '台北', '全職'], ['後端工程實習生', '工程', '遠端', '實習']].map(([t, d, l, ty]) => `<a href="#" onclick="return false" class="group flex items-center gap-4 px-3 py-4 hover:bg-subtle/60 transition"><div class="flex-1"><p class="font-semibold text-ink">${t}</p><p class="mt-1 text-xs text-ink-faint">${d} · <i class="fa-solid fa-location-dot"></i> ${l}</p></div><span class="px-2 py-0.5 rounded-md bg-subtle text-xs text-ink-soft">${ty}</span><i class="fa-solid fa-arrow-right text-sm text-ink-faint group-hover:translate-x-1 group-hover:text-ink transition"></i></a>`).join('')}</div>
+  <p class="mt-5 text-sm text-ink-soft">沒有適合的職缺？<a href="#" onclick="return false" class="font-medium text-ink underline underline-offset-2">寄履歷給我們</a></p>
+</section>`,
+    },
   ],
 });

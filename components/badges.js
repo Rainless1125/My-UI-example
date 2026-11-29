@@ -457,5 +457,94 @@
   <div class="flex items-center gap-3 p-3 rounded-xl border border-line bg-surface text-sm"><span class="flex-1 text-ink truncate">第三季營運報告</span><span class="inline-flex items-center h-5 px-1.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 font-mono text-[10px] font-semibold">PDF</span><span class="text-xs text-ink-faint">2.4 MB</span></div>
 </div>`,
     },
+    {
+      name: '會員等級徽章',
+      en: 'Membership Tier Badges',
+      tags: ['會員', '等級'],
+      spec: [
+        '四個會員等級徽章：銅級、銀級、金級、白金級，每個為膠囊形，左側為漸層圓形中的 fa-gem 或 fa-crown 圖示。',
+        '徽章底色使用對應金屬色的淡漸層（銅為 orange、銀為 zinc、金為 amber、白金為 indigo 到 cyan），文字為深色粗體。',
+        '白金級徽章表面帶流光動畫，強調最高等級。',
+      ],
+      html: `<div class="flex flex-wrap gap-2 justify-center max-w-sm">
+  ${[['銅級', 'from-orange-300 to-orange-600', 'bg-orange-500/10 text-orange-800 dark:text-orange-300', 'fa-gem', false], ['銀級', 'from-zinc-300 to-zinc-500', 'bg-zinc-500/10 text-zinc-700 dark:text-zinc-300', 'fa-gem', false], ['金級', 'from-amber-300 to-amber-500', 'bg-amber-500/10 text-amber-800 dark:text-amber-300', 'fa-crown', false], ['白金級', 'from-indigo-400 to-cyan-400', 'bg-gradient-to-r from-indigo-500/15 to-cyan-500/15 text-indigo-800 dark:text-indigo-200', 'fa-crown', true]].map(([n, g, c, ic, shine]) => `<span class="relative inline-flex items-center gap-1.5 h-7 pl-1 pr-3 rounded-full ${c} text-xs font-bold overflow-hidden">${shine ? '<span class="absolute inset-0 bg-[linear-gradient(110deg,transparent_30%,rgba(255,255,255,.5)_50%,transparent_70%)] bg-[length:200%_100%] animate-shimmer"></span>' : ''}<span class="relative w-5 h-5 rounded-full bg-gradient-to-br ${g} text-white grid place-items-center text-[9px]"><i class="fa-solid ${ic}"></i></span><span class="relative">${n}</span></span>`).join('')}
+</div>`,
+    },
+    {
+      name: '技術堆疊標籤',
+      en: 'Tech Stack Chips',
+      tags: ['開發者', '品牌圖示'],
+      spec: [
+        '一組技術堆疊標籤，每個標籤左側為 fa-brands 品牌圖示並使用該品牌的代表色（React、Vue、Node.js、Python、Docker、AWS、Figma、GitHub）。',
+        '標籤為白底細框、圓角 8px、高度 30px，hover 時邊框轉為品牌色並微微上浮。',
+        '最後一個為「+4」灰底標籤代表更多項目。',
+      ],
+      html: `<div class="flex flex-wrap gap-2 justify-center max-w-sm">
+  ${[['fa-react', 'React', '#61DAFB'], ['fa-vuejs', 'Vue', '#42B883'], ['fa-node-js', 'Node.js', '#5FA04E'], ['fa-python', 'Python', '#3776AB'], ['fa-docker', 'Docker', '#2496ED'], ['fa-aws', 'AWS', '#FF9900'], ['fa-figma', 'Figma', '#A259FF'], ['fa-github', 'GitHub', 'currentColor']].map(([ic, n, c]) => `<span class="inline-flex items-center gap-1.5 h-[30px] px-2.5 rounded-lg border border-line bg-surface text-xs font-medium text-ink hover:-translate-y-px transition" onmouseenter="this.style.borderColor='${c === 'currentColor' ? '' : c}'" onmouseleave="this.style.borderColor=''"><i class="fa-brands ${ic}" style="color:${c}"></i>${n}</span>`).join('')}
+  <span class="inline-flex items-center h-[30px] px-2.5 rounded-lg bg-subtle text-xs font-medium text-ink-soft">+4</span>
+</div>`,
+    },
+    {
+      name: '即時檢視者',
+      en: 'Live Viewers Facepile',
+      tags: ['協作', '即時'],
+      spec: [
+        '協作文件右上角的「正在檢視」指示：重疊的小頭像（每個有不同顏色的 2px 外環代表該使用者的游標顏色），最後一個為「+3」。',
+        '左側為 emerald 呼吸燈與「5 人正在檢視」文字；hover 任一頭像時上方顯示姓名提示。',
+        '整組包在膠囊形白底容器中。',
+      ],
+      html: `<div class="inline-flex items-center gap-3 h-10 pl-3 pr-1.5 rounded-full border border-line bg-surface shadow-sm">
+  <span class="flex items-center gap-1.5 text-xs text-ink-soft"><span class="relative flex w-2 h-2"><span class="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-75"></span><span class="relative w-2 h-2 rounded-full bg-emerald-500"></span></span>5 人正在檢視</span>
+  <div class="flex -space-x-1.5">
+    ${[['王', 'bg-sky-500', 'ring-sky-400', '王雅琪'], ['林', 'bg-pink-500', 'ring-pink-400', '林佳穎'], ['陳', 'bg-amber-500', 'ring-amber-400', '陳俊宏']].map(([a, c, r, n]) => `<span class="group relative"><span class="w-7 h-7 rounded-full ${c} text-white grid place-items-center text-[10px] font-semibold ring-2 ${r} border-2 border-surface">${a}</span><span class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-1.5 py-0.5 rounded bg-ink text-canvas text-[10px] whitespace-nowrap opacity-0 group-hover:opacity-100">${n}</span></span>`).join('')}
+    <span class="w-7 h-7 rounded-full bg-subtle text-ink-soft grid place-items-center text-[10px] font-semibold border-2 border-surface">+3</span>
+  </div>
+</div>`,
+    },
+    {
+      name: '功能階段標籤',
+      en: 'Release Stage Labels',
+      tags: ['Beta', '產品狀態'],
+      spec: [
+        '標示功能發展階段的小標籤：Alpha（rose 外框）、Beta（violet 淡底）、Preview（sky 虛線外框）、New（emerald 實心）、Deprecated（灰色刪除線）。',
+        '標籤為 10px 大寫粗體、字距加寬、高度 18px，常放在選單項目或標題旁。',
+        '下方示範放在設定清單中的用法。',
+      ],
+      html: `<div class="space-y-4">
+  <div class="flex flex-wrap gap-2 justify-center text-[10px] font-bold uppercase tracking-wider">
+    <span class="h-[18px] px-1.5 rounded border border-rose-500/50 text-rose-600 dark:text-rose-400 grid place-items-center">Alpha</span>
+    <span class="h-[18px] px-1.5 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300 grid place-items-center">Beta</span>
+    <span class="h-[18px] px-1.5 rounded border border-dashed border-sky-500/60 text-sky-600 dark:text-sky-400 grid place-items-center">Preview</span>
+    <span class="h-[18px] px-1.5 rounded bg-emerald-500 text-white grid place-items-center">New</span>
+    <span class="h-[18px] px-1.5 rounded bg-subtle text-ink-faint line-through grid place-items-center">Deprecated</span>
+  </div>
+  <div class="w-72 rounded-xl border border-line bg-surface divide-y divide-line text-sm">
+    <div class="flex items-center gap-2 px-4 h-11"><i class="fa-solid fa-robot w-4 text-xs text-ink-faint"></i><span class="text-ink">AI 自動摘要</span><span class="h-[18px] px-1.5 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300 text-[10px] font-bold uppercase tracking-wider grid place-items-center">Beta</span></div>
+    <div class="flex items-center gap-2 px-4 h-11"><i class="fa-solid fa-code w-4 text-xs text-ink-faint"></i><span class="text-ink-faint">舊版 API</span><span class="h-[18px] px-1.5 rounded bg-subtle text-ink-faint text-[10px] font-bold uppercase tracking-wider line-through grid place-items-center">Deprecated</span></div>
+  </div>
+</div>`,
+    },
+    {
+      name: '剩餘時間標籤',
+      en: 'Time Remaining Chips',
+      tags: ['急迫性', '倒數'],
+      spec: [
+        '依剩餘時間改變顏色的標籤：「剩 3 天」灰色、「剩 18 小時」amber、「剩 45 分鐘」rose 並帶脈衝圓點、「已逾期」rose 實心白字。',
+        '每個標籤左側為 fa-clock 或 fa-hourglass-end 圖示，文字使用等寬數字。',
+        '下方示範在任務列表中的用法。',
+      ],
+      html: `<div class="space-y-4">
+  <div class="flex flex-wrap gap-2 justify-center text-xs font-medium">
+    <span class="inline-flex items-center gap-1.5 h-6 px-2 rounded-md bg-subtle text-ink-soft"><i class="fa-regular fa-clock text-[10px]"></i>剩 3 天</span>
+    <span class="inline-flex items-center gap-1.5 h-6 px-2 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400"><i class="fa-regular fa-clock text-[10px]"></i>剩 18 小時</span>
+    <span class="inline-flex items-center gap-1.5 h-6 px-2 rounded-md bg-rose-500/10 text-rose-700 dark:text-rose-400"><span class="relative flex w-1.5 h-1.5"><span class="absolute inset-0 rounded-full bg-rose-500 animate-ping"></span><span class="relative w-1.5 h-1.5 rounded-full bg-rose-500"></span></span>剩 45 分鐘</span>
+    <span class="inline-flex items-center gap-1.5 h-6 px-2 rounded-md bg-rose-600 text-white"><i class="fa-solid fa-hourglass-end text-[10px]"></i>已逾期</span>
+  </div>
+  <div class="w-80 rounded-xl border border-line bg-surface divide-y divide-line text-[13px]">
+    <div class="flex items-center gap-2 px-4 h-11"><span class="flex-1 text-ink">提交季度報告</span><span class="inline-flex items-center gap-1.5 h-6 px-2 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-medium"><i class="fa-regular fa-clock text-[10px]"></i>剩 18 小時</span></div>
+    <div class="flex items-center gap-2 px-4 h-11"><span class="flex-1 text-ink">續約合約簽署</span><span class="inline-flex items-center gap-1.5 h-6 px-2 rounded-md bg-rose-600 text-white text-xs font-medium"><i class="fa-solid fa-hourglass-end text-[10px]"></i>已逾期</span></div>
+  </div>
+</div>`,
+    },
   ],
 });

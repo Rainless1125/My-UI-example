@@ -497,5 +497,84 @@
   <span class="w-24"></span>
 </div>`,
     },
+    {
+      name: '價格行動按鈕',
+      en: 'Price CTA Button',
+      tags: ['電商', '結帳'],
+      spec: [
+        '一顆寬按鈕分為左右兩段：左側為 fa-bag-shopping 圖示與「立即購買」，右側以半透明細分隔線隔開並顯示價格「NT$ 990」。',
+        '按鈕為深色實心、高 48px、圓角 12px；價格使用等寬數字並略微淡化。',
+        'hover 時整體背景微亮、右側價格區塊向左移動 2px。',
+      ],
+      html: `<button type="button" class="group inline-flex items-center h-12 rounded-xl bg-ink text-canvas text-sm font-semibold overflow-hidden hover:opacity-90 transition">
+  <span class="flex items-center gap-2 px-5"><i class="fa-solid fa-bag-shopping"></i>立即購買</span>
+  <span class="h-6 w-px bg-canvas/25"></span>
+  <span class="px-5 tabular-nums opacity-80 transition-transform group-hover:-translate-x-0.5">NT$ 990</span>
+</button>`,
+    },
+    {
+      name: '滑動確認按鈕',
+      en: 'Slide to Confirm',
+      tags: ['確認', '行動版'],
+      spec: [
+        '膠囊形軌道內有一顆白色圓形把手（主色外框），使用者需將把手拖到最右側才能確認，軌道中央顯示「滑動以確認付款」。',
+        '拖曳時已滑過的區域填入主色，滑到 95% 以上時文字變為白色的「已確認」。',
+        '以原生 range input 實作，放開時若未滑到底則彈回起點。',
+      ],
+      html: `<div class="relative w-72 h-14 rounded-full bg-subtle border border-line overflow-hidden select-none" data-range style="--p:0%">
+  <div class="absolute inset-y-0 left-0 rounded-full bg-brand-600/90 transition-[width] duration-75" style="width:calc(var(--p) * .82 + 56px)"></div>
+  <span data-label class="absolute inset-0 grid place-items-center pl-10 text-sm font-medium text-ink-soft pointer-events-none">滑動以確認付款</span>
+  <input type="range" min="0" max="100" value="0" aria-label="滑動以確認付款"
+    oninput="UIK.range(this);const g=this.parentElement,done=this.value>=95;g.querySelector('[data-label]').textContent=done?'已確認':'滑動以確認付款';g.querySelector('[data-label]').classList.toggle('text-white',done)"
+    onchange="if(this.value<95){this.value=0;UIK.range(this)}"
+    class="absolute inset-0 w-full h-full appearance-none bg-transparent cursor-grab active:cursor-grabbing [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-12 [&::-webkit-slider-thumb]:h-12 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-brand-600 [&::-webkit-slider-thumb]:ml-1 focus:outline-none">
+</div>`,
+    },
+    {
+      name: '客服聯絡按鈕',
+      en: 'Chat Contact Button',
+      tags: ['客服', '頭像'],
+      spec: [
+        '膠囊按鈕左側為客服頭像，右下角有 emerald 線上狀態點，右側為兩行文字：「與客服聊聊」與灰色小字「通常 3 分鐘內回覆」。',
+        '按鈕白底細框、柔和陰影，hover 時陰影加深並出現右側 fa-arrow-right。',
+        '高度 52px、左側內距 6px。',
+      ],
+      html: `<button type="button" class="group inline-flex items-center gap-3 h-[52px] pl-1.5 pr-4 rounded-full border border-line bg-surface shadow-soft hover:shadow-lift transition">
+  <span class="relative"><span class="w-10 h-10 rounded-full bg-gradient-to-br from-teal-400 to-emerald-600 text-white grid place-items-center text-sm font-semibold">婷</span><span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-surface"></span></span>
+  <span class="text-left leading-tight"><span class="block text-sm font-semibold text-ink">與客服聊聊</span><span class="block text-[11px] text-ink-faint">通常 3 分鐘內回覆</span></span>
+  <i class="fa-solid fa-arrow-right text-xs text-ink-faint w-0 opacity-0 group-hover:w-3 group-hover:opacity-100 transition-all"></i>
+</button>`,
+    },
+    {
+      name: '重新傳送倒數按鈕',
+      en: 'Resend with Cooldown',
+      tags: ['驗證', '冷卻'],
+      spec: [
+        '「重新傳送驗證碼」文字按鈕，點擊後進入冷卻狀態：按鈕停用並顯示 fa-hourglass-half 與「已傳送，30 秒後可再試」。',
+        '冷卻期間按鈕下方出現一條由滿到空的細進度條，冷卻結束後恢復原狀。',
+        '按鈕為主色文字、無底色，停用時轉為灰色。',
+      ],
+      html: `<button type="button" onclick="UIK.state(this,['wait'],[5000])" class="group relative inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-medium text-brand-600 dark:text-brand-400 hover:bg-brand-500/10 data-[state=wait]:text-ink-faint data-[state=wait]:pointer-events-none transition overflow-hidden">
+  <span class="flex items-center gap-2 group-data-[state=wait]:hidden"><i class="fa-solid fa-rotate-right text-xs"></i>重新傳送驗證碼</span>
+  <span class="hidden items-center gap-2 group-data-[state=wait]:flex"><i class="fa-solid fa-hourglass-half text-xs"></i>已傳送，稍後可再試</span>
+  <span class="absolute left-0 bottom-0 h-0.5 w-full bg-ink-faint/50 origin-left scale-x-0 group-data-[state=wait]:animate-[drain_5s_linear_forwards]"></span>
+</button>`,
+    },
+    {
+      name: 'AI 改寫按鈕',
+      en: 'AI Rewrite Button',
+      tags: ['AI', '漸層'],
+      spec: [
+        '外框為 indigo → fuchsia → amber 的漸層細邊，內層為頁面底色；左側 fa-wand-magic-sparkles 圖示為漸層色。',
+        '按鈕文字「用 AI 改寫」使用流光漸層文字（background-clip: text 搭配橫向移動動畫）。',
+        'hover 時外框外側出現同色系的柔和光暈。',
+      ],
+      html: `<button type="button" class="group relative inline-flex p-px rounded-xl bg-gradient-to-r from-indigo-500 via-fuchsia-500 to-amber-400 hover:shadow-[0_0_24px_-4px_rgb(217_70_239/.55)] transition-shadow">
+  <span class="inline-flex items-center gap-2 h-10 px-4 rounded-[11px] bg-surface text-sm font-semibold">
+    <i class="fa-solid fa-wand-magic-sparkles text-fuchsia-500"></i>
+    <span class="bg-[linear-gradient(90deg,#6366f1,#d946ef,#f59e0b,#6366f1)] bg-[length:200%_100%] bg-clip-text text-transparent animate-shimmer">用 AI 改寫</span>
+  </span>
+</button>`,
+    },
   ],
 });

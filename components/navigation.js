@@ -599,5 +599,107 @@
   </a>
 </nav>`,
     },
+    {
+      name: '展開式搜尋導覽列',
+      en: 'Navbar with Expanding Search',
+      tags: ['Header', '搜尋'],
+      wide: true,
+      spec: [
+        '導覽列右側平時只顯示 fa-magnifying-glass 圖示按鈕；點擊（focus）後搜尋框向左展開為 240px，同時中間的導覽連結淡出。',
+        '展開動畫使用 width 過渡 300ms，搜尋框右側顯示 Esc 鍵帽。',
+        '使用 focus-within 與 peer 選擇器實作，不需 JavaScript。',
+      ],
+      html: `<nav class="group/nav w-full max-w-3xl h-14 px-5 rounded-2xl border border-line bg-surface shadow-sm flex items-center gap-6">
+  <span class="flex items-center gap-2 font-semibold text-ink"><span class="w-7 h-7 rounded-lg bg-ink text-canvas grid place-items-center text-xs"><i class="fa-solid fa-leaf"></i></span>Verde</span>
+  <div class="hidden sm:flex gap-5 text-sm text-ink-soft transition-opacity duration-300 group-focus-within/nav:opacity-0 group-focus-within/nav:pointer-events-none"><a href="#" onclick="return false" class="text-ink font-medium">商店</a><a href="#" onclick="return false" class="hover:text-ink">系列</a><a href="#" onclick="return false" class="hover:text-ink">故事</a><a href="#" onclick="return false" class="hover:text-ink">門市</a></div>
+  <label class="ml-auto relative flex items-center h-9 w-9 focus-within:w-60 rounded-full bg-subtle transition-all duration-300 overflow-hidden cursor-text">
+    <i class="fa-solid fa-magnifying-glass absolute left-3 text-xs text-ink-soft pointer-events-none"></i>
+    <input type="search" placeholder="搜尋商品" aria-label="搜尋" class="peer w-full h-full pl-9 pr-12 bg-transparent text-sm text-ink placeholder:text-ink-faint focus:outline-none">
+    <kbd class="absolute right-2.5 h-5 px-1.5 rounded border border-line bg-surface text-[10px] text-ink-faint font-sans grid place-items-center opacity-0 peer-focus:opacity-100 transition-opacity">Esc</kbd>
+  </label>
+  <button type="button" aria-label="購物車" class="relative w-9 h-9 rounded-full grid place-items-center text-ink-soft hover:bg-subtle"><i class="fa-solid fa-bag-shopping"></i><span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-brand-600 text-white text-[9px] font-bold grid place-items-center">2</span></button>
+</nav>`,
+    },
+    {
+      name: '章節導覽與閱讀進度',
+      en: 'Section Tabs with Progress',
+      tags: ['文章', '錨點'],
+      wide: true,
+      spec: [
+        '長文頁面頂部固定的章節導覽列：左側為文章標題（截斷），右側為章節錨點連結，目前章節為深色並有底部指示線。',
+        '導覽列下緣有一條 2px 的主色閱讀進度條，寬度代表已閱讀比例（示範 42%）。',
+        '右端為「分享」圖示按鈕；導覽列背景為半透明白並帶 backdrop-blur。',
+      ],
+      html: `<div class="w-full max-w-3xl rounded-2xl border border-line bg-surface/80 backdrop-blur shadow-sm overflow-hidden">
+  <div class="flex items-center gap-4 h-12 px-5">
+    <p class="min-w-0 flex-1 truncate text-sm font-semibold text-ink">打造可擴充設計系統的完整指南</p>
+    <nav data-pick data-on="text-ink after:opacity-100" data-off="text-ink-faint after:opacity-0" class="hidden sm:flex h-full gap-4 text-[13px]">${['前言', '色彩', '字體', '元件', '結語'].map((t, i) => `<a href="#" onclick="UIK.pick(this);return false" data-item ${i === 2 ? 'aria-selected="true"' : ''} class="relative h-full flex items-center ${i === 2 ? 'text-ink after:opacity-100' : 'text-ink-faint after:opacity-0'} hover:text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-ink after:transition-opacity">${t}</a>`).join('')}</nav>
+    <button type="button" aria-label="分享" class="w-8 h-8 rounded-lg grid place-items-center text-ink-faint hover:bg-subtle hover:text-ink"><i class="fa-solid fa-arrow-up-from-bracket text-sm"></i></button>
+  </div>
+  <div class="h-0.5 bg-line/60"><div class="h-full w-[42%] bg-brand-600"></div></div>
+</div>`,
+    },
+    {
+      name: '精靈步驟側欄',
+      en: 'Wizard Sidebar Steps',
+      tags: ['步驟', '設定流程'],
+      spec: [
+        '多步驟設定流程的左側欄：頂部為「建立工作區」標題與「3 / 5 完成」進度條。',
+        '步驟清單每項為圓形狀態圖示（完成 fa-check emerald、目前主色實心數字、未來灰色數字）、步驟名稱與一行說明，目前步驟背景為淺灰。',
+        '已完成的步驟可點擊返回，未來步驟為停用狀態。',
+      ],
+      html: `<aside class="w-64 p-4 rounded-2xl border border-line bg-surface shadow-sm">
+  <p class="text-sm font-semibold text-ink">建立工作區</p>
+  <div class="mt-2 flex items-center gap-2 text-[11px] text-ink-faint"><div class="flex-1 h-1 rounded-full bg-subtle"><div class="h-full w-3/5 rounded-full bg-emerald-500"></div></div>3 / 5</div>
+  <ol class="mt-4 space-y-1">
+    ${[['基本資訊', '名稱與網址', 'done'], ['邀請成員', '已邀請 4 人', 'done'], ['串接工具', 'Slack、GitHub', 'done'], ['選擇方案', '選擇適合的方案', 'now'], ['完成', '開始使用', 'next']].map(([t, d, s], i) => `<li><button type="button" ${s === 'next' ? 'disabled' : ''} class="w-full flex items-start gap-3 p-2.5 rounded-xl text-left ${s === 'now' ? 'bg-subtle' : s === 'done' ? 'hover:bg-subtle/60' : 'opacity-50 cursor-not-allowed'}"><span class="w-6 h-6 shrink-0 rounded-full grid place-items-center text-[11px] font-semibold ${s === 'done' ? 'bg-emerald-500 text-white' : s === 'now' ? 'bg-brand-600 text-white' : 'border border-line text-ink-faint'}">${s === 'done' ? '<i class="fa-solid fa-check text-[10px]"></i>' : i + 1}</span><span><span class="block text-sm ${s === 'now' ? 'font-semibold text-ink' : 'text-ink-soft'}">${t}</span><span class="block text-[11px] text-ink-faint">${d}</span></span></button></li>`).join('')}
+  </ol>
+</aside>`,
+    },
+    {
+      name: '下拉式麵包屑',
+      en: 'Breadcrumb with Switchers',
+      tags: ['麵包屑', '切換'],
+      spec: [
+        '麵包屑中的每一層都是可點擊的切換按鈕，右側有 fa-sort 小圖示；點擊「專案」層會展開下拉清單切換其他專案。',
+        '下拉清單包含搜尋框、專案列表（目前項目有 fa-check）與「建立新專案」選項。',
+        '層級之間以斜線分隔，第一層為組織頭像。',
+      ],
+      html: `<div class="h-72 w-[420px] max-w-full">
+  <nav class="flex items-center gap-1 text-sm">
+    <button type="button" class="flex items-center gap-2 h-8 px-2 rounded-lg hover:bg-subtle"><span class="w-5 h-5 rounded-md bg-gradient-to-br from-orange-400 to-pink-500"></span><span class="font-medium text-ink">Acme</span></button>
+    <span class="text-line">/</span>
+    <div class="relative">
+      <button type="button" onclick="UIK.menu(this)" class="flex items-center gap-1.5 h-8 px-2 rounded-lg bg-subtle"><span class="font-medium text-ink">storefront</span><i class="fa-solid fa-sort text-[10px] text-ink-faint"></i></button>
+      <div data-menu class="absolute left-0 top-10 z-10 w-60 p-1.5 rounded-xl border border-line bg-surface shadow-lift animate-fade-up">
+        <label class="flex items-center gap-2 px-2.5 h-9 border-b border-line mb-1"><i class="fa-solid fa-magnifying-glass text-[11px] text-ink-faint"></i><input placeholder="搜尋專案" class="flex-1 bg-transparent text-[13px] text-ink placeholder:text-ink-faint focus:outline-none"></label>
+        ${[['storefront', true], ['marketing-site', false], ['mobile-app', false]].map(([n, on]) => `<button type="button" class="w-full flex items-center gap-2 h-8 px-2.5 rounded-lg text-[13px] text-ink hover:bg-subtle"><i class="fa-solid fa-cube text-[11px] text-ink-faint"></i>${n}${on ? '<i class="ml-auto fa-solid fa-check text-[11px] text-brand-600"></i>' : ''}</button>`).join('')}
+        <div class="my-1 h-px bg-line"></div>
+        <button type="button" class="w-full flex items-center gap-2 h-8 px-2.5 rounded-lg text-[13px] text-ink-soft hover:bg-subtle"><i class="fa-solid fa-plus text-[11px]"></i>建立新專案</button>
+      </div>
+    </div>
+    <span class="text-line">/</span>
+    <button type="button" class="flex items-center gap-1.5 h-8 px-2 rounded-lg hover:bg-subtle"><i class="fa-solid fa-code-branch text-[11px] text-ink-faint"></i><span class="text-ink-soft">main</span><i class="fa-solid fa-sort text-[10px] text-ink-faint"></i></button>
+  </nav>
+</div>`,
+    },
+    {
+      name: '字母快速索引',
+      en: 'A–Z Index Bar',
+      tags: ['通訊錄', '索引'],
+      spec: [
+        '通訊錄右側的垂直字母索引列（A–Z 與 #），字母字級 10px、間距緊密，hover 的字母放大並轉為主色。',
+        '左側為依字母分組的聯絡人清單，分組標題為 sticky 淺灰底；目前所在分組的字母在索引列中以主色圓點底強調。',
+        '整體放在手機寬度的卡片中。',
+      ],
+      html: `<div class="relative w-72 h-80 rounded-2xl border border-line bg-surface shadow-sm overflow-hidden">
+  <div class="h-full overflow-y-auto thin-scroll pr-6 text-sm">
+    ${[['A', ['Alice 王', 'Andy 陳']], ['B', ['Ben 林', 'Bella 黃', 'Brian 吳']], ['C', ['Cindy 張', 'Chris 劉']]].map(([l, ns]) => `<p class="sticky top-0 px-4 py-1 bg-subtle text-[11px] font-semibold text-ink-faint">${l}</p>${ns.map((n) => `<div class="flex items-center gap-3 px-4 h-12 border-b border-line/60"><span class="w-8 h-8 rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-300 grid place-items-center text-xs font-semibold">${n[0]}</span><span class="text-ink">${n}</span></div>`).join('')}`).join('')}
+  </div>
+  <nav aria-label="字母索引" class="absolute right-1 inset-y-2 flex flex-col justify-between items-center text-[9px] font-semibold text-ink-faint">
+    ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map((c) => `<a href="#" onclick="return false" class="w-4 h-4 grid place-items-center rounded-full hover:text-brand-600 hover:scale-150 transition ${c === 'B' ? 'bg-brand-600 text-white' : ''}">${c}</a>`).join('')}
+  </nav>
+</div>`,
+    },
   ],
 });

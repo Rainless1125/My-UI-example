@@ -560,5 +560,97 @@
   </div>
 </nav>`,
     },
+    {
+      name: '段落樣式選單',
+      en: 'Text Style Dropdown',
+      tags: ['編輯器', '預覽'],
+      spec: [
+        '編輯器工具列的段落樣式下拉：每個選項直接以對應的字級與字重預覽（標題 1 大而粗、標題 2、標題 3、內文、引用為斜體灰字並帶左邊框）。',
+        '選項右側顯示 Markdown 快捷提示（#、##、###、>），目前選項有 fa-check。',
+        '選單寬 240px，點擊觸發按鈕「標題 2」展開。',
+      ],
+      html: `<div class="relative h-72 w-64">
+  <button type="button" onclick="UIK.menu(this)" class="h-9 px-3 rounded-lg border border-line bg-surface text-sm font-medium text-ink shadow-sm flex items-center gap-2"><i class="fa-solid fa-heading text-xs text-ink-faint"></i>標題 2<i class="fa-solid fa-chevron-down text-[9px] text-ink-faint"></i></button>
+  <div data-menu class="absolute left-0 top-11 z-10 w-60 p-1.5 rounded-xl border border-line bg-surface shadow-lift animate-fade-up">
+    <button type="button" class="w-full flex items-center h-11 px-3 rounded-lg hover:bg-subtle"><span class="text-xl font-bold text-ink">標題 1</span><kbd class="ml-auto text-[10px] font-mono text-ink-faint">#</kbd></button>
+    <button type="button" class="w-full flex items-center h-10 px-3 rounded-lg bg-subtle"><span class="text-lg font-semibold text-ink">標題 2</span><i class="ml-auto fa-solid fa-check text-xs text-brand-600"></i></button>
+    <button type="button" class="w-full flex items-center h-9 px-3 rounded-lg hover:bg-subtle"><span class="text-base font-semibold text-ink">標題 3</span><kbd class="ml-auto text-[10px] font-mono text-ink-faint">###</kbd></button>
+    <button type="button" class="w-full flex items-center h-9 px-3 rounded-lg hover:bg-subtle"><span class="text-sm text-ink">內文</span></button>
+    <button type="button" class="w-full flex items-center h-9 px-3 rounded-lg hover:bg-subtle"><span class="pl-2 border-l-2 border-line text-sm italic text-ink-soft">引用</span><kbd class="ml-auto text-[10px] font-mono text-ink-faint">&gt;</kbd></button>
+  </div>
+</div>`,
+    },
+    {
+      name: '狀態選擇器',
+      en: 'Status Picker',
+      tags: ['任務', '快捷鍵'],
+      spec: [
+        '專案管理工具中的任務狀態選擇器：觸發按鈕為目前狀態的圖示與文字（進行中、半圓 fa-circle-half-stroke 黃色）。',
+        '展開的選單頂部為「變更狀態…」搜尋框，下方列出各狀態：待辦（灰色空心圓）、進行中、審核中、已完成（emerald fa-circle-check）、已取消，每項右側為數字快捷鍵。',
+        '目前狀態有 fa-check，點擊選項即切換並關閉選單。',
+      ],
+      html: `<div class="relative h-72 w-64">
+  <button type="button" onclick="UIK.menu(this)" class="h-8 px-2.5 rounded-md border border-line bg-surface text-[13px] text-ink shadow-sm flex items-center gap-2"><i class="fa-solid fa-circle-half-stroke text-amber-500"></i>進行中</button>
+  <div data-menu class="absolute left-0 top-10 z-10 w-60 rounded-xl border border-line bg-surface shadow-lift animate-fade-up text-[13px]">
+    <input placeholder="變更狀態…" class="w-full h-10 px-3 bg-transparent border-b border-line text-ink placeholder:text-ink-faint focus:outline-none">
+    <div class="p-1.5">
+      ${[['fa-regular fa-circle text-ink-faint', '待辦', 1], ['fa-solid fa-circle-half-stroke text-amber-500', '進行中', 2, true], ['fa-solid fa-circle-dot text-violet-500', '審核中', 3], ['fa-solid fa-circle-check text-emerald-500', '已完成', 4], ['fa-solid fa-circle-xmark text-ink-faint', '已取消', 5]].map(([ic, n, k, on]) => `<button type="button" onclick="const b=this.closest('[data-menu]').previousElementSibling;b.innerHTML=this.querySelector('i').outerHTML+'${n}';this.closest('[data-menu]').classList.add('hidden')" class="w-full flex items-center gap-2.5 h-8 px-2.5 rounded-lg text-ink hover:bg-subtle"><i class="${ic}"></i>${n}${on ? '<i class="fa-solid fa-check text-[10px] text-ink-soft ml-1"></i>' : ''}<kbd class="ml-auto text-[10px] text-ink-faint font-sans">${k}</kbd></button>`).join('')}
+    </div>
+  </div>
+</div>`,
+    },
+    {
+      name: '分享選單',
+      en: 'Share Menu',
+      tags: ['分享', '社群'],
+      spec: [
+        '點擊「分享」按鈕展開的選單：頂部為四個 40px 圓形社群按鈕（LINE、Facebook、X、Email），下方以分隔線隔開「複製連結」「嵌入程式碼」「產生 QR Code」三個列表項目。',
+        '社群按鈕下方附 10px 名稱，hover 時背景轉為品牌色。',
+        '選單寬 260px，向下展開並帶淡入動畫。',
+      ],
+      html: `<div class="relative h-64 w-72">
+  <button type="button" onclick="UIK.menu(this)" class="h-9 px-3.5 rounded-lg border border-line bg-surface text-sm font-medium text-ink shadow-sm"><i class="fa-solid fa-arrow-up-from-bracket mr-2 text-xs"></i>分享</button>
+  <div data-menu class="absolute left-0 top-11 z-10 w-[260px] p-3 rounded-xl border border-line bg-surface shadow-lift animate-fade-up">
+    <div class="grid grid-cols-4 gap-1 text-center text-[10px] text-ink-soft">
+      ${[['fa-brands fa-line', 'LINE', 'hover:bg-[#06C755]'], ['fa-brands fa-facebook-f', 'Facebook', 'hover:bg-[#1877F2]'], ['fa-brands fa-x-twitter', 'X', 'hover:bg-black'], ['fa-solid fa-envelope', 'Email', 'hover:bg-ink']].map(([ic, n, h]) => `<button type="button" class="group"><span class="mx-auto w-10 h-10 rounded-full bg-subtle text-ink-soft grid place-items-center ${h} hover:text-white transition"><i class="${ic}"></i></span><span class="block mt-1">${n}</span></button>`).join('')}
+    </div>
+    <div class="my-3 h-px bg-line"></div>
+    ${[['fa-link', '複製連結'], ['fa-code', '嵌入程式碼'], ['fa-qrcode', '產生 QR Code']].map(([ic, n]) => `<button type="button" class="w-full flex items-center gap-2.5 h-8 px-2 rounded-lg text-[13px] text-ink hover:bg-subtle"><i class="fa-solid ${ic} w-4 text-xs text-ink-faint"></i>${n}</button>`).join('')}
+  </div>
+</div>`,
+    },
+    {
+      name: '溢出更多分頁',
+      en: 'Tabs with Overflow Menu',
+      tags: ['Tabs', '溢出'],
+      spec: [
+        '分頁列只顯示前四個分頁，其餘收進最右側的「更多」按鈕（fa-ellipsis 加數量徽章「+3」）。',
+        '點擊「更多」展開下拉清單列出剩餘分頁；選取下拉中的項目時，該分頁取代第四個位置顯示並標為選取。',
+        '分頁為底線樣式，選取項目有 2px 深色底線。',
+      ],
+      html: `<div class="h-56 w-full max-w-md">
+  <div class="flex items-center gap-5 border-b border-line text-sm">
+    ${['總覽', '問題', '提交', '部署'].map((t, i) => `<button type="button" class="-mb-px h-10 border-b-2 ${i ? 'border-transparent text-ink-faint hover:text-ink' : 'border-ink text-ink font-medium'}">${t}</button>`).join('')}
+    <div class="relative ml-auto">
+      <button type="button" onclick="UIK.menu(this)" class="h-8 px-2 rounded-md text-ink-faint hover:bg-subtle hover:text-ink flex items-center gap-1.5"><i class="fa-solid fa-ellipsis"></i><span class="px-1 rounded bg-subtle text-[10px] font-semibold text-ink-soft">+3</span></button>
+      <div data-menu class="absolute right-0 top-10 z-10 w-44 p-1.5 rounded-xl border border-line bg-surface shadow-lift animate-fade-up">${[['fa-chart-line', '分析'], ['fa-shield-halved', '安全性'], ['fa-gear', '設定']].map(([ic, t]) => `<button type="button" class="w-full flex items-center gap-2.5 h-8 px-2.5 rounded-lg text-[13px] text-ink hover:bg-subtle"><i class="fa-solid ${ic} w-4 text-xs text-ink-faint"></i>${t}</button>`).join('')}</div>
+    </div>
+  </div>
+</div>`,
+    },
+    {
+      name: '環形快捷選單',
+      en: 'Radial Quick Menu',
+      tags: ['環形', '快捷'],
+      spec: [
+        '中央為 56px 主色圓形按鈕（fa-plus），hover 時周圍 6 個 40px 白色圓形動作按鈕以放射狀展開到半徑 80px 的位置，按鈕依序延遲出現。',
+        '主按鈕的 fa-plus 同時旋轉 45 度；每個動作按鈕有圖示與 title 提示。',
+        '收合時動作按鈕縮回中心並淡出。',
+      ],
+      html: `<div class="group relative w-56 h-56 grid place-items-center">
+  ${[['fa-camera', '拍照'], ['fa-image', '相簿'], ['fa-file-lines', '文件'], ['fa-location-dot', '位置'], ['fa-microphone', '語音'], ['fa-calendar', '行程']].map(([ic, t], i) => { const a = (i * 60 - 90) * Math.PI / 180; const x = Math.round(Math.cos(a) * 80); const y = Math.round(Math.sin(a) * 80); return `<button type="button" title="${t}" aria-label="${t}" class="absolute w-10 h-10 rounded-full bg-surface border border-line shadow-soft grid place-items-center text-ink-soft hover:text-brand-600 hover:scale-110 opacity-0 scale-50 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300 group-hover:[transform:translate(${x}px,${y}px)]" style="transition-delay:${i * 30}ms"><i class="fa-solid ${ic} text-sm"></i></button>`; }).join('')}
+  <button type="button" aria-label="快捷選單" class="relative w-14 h-14 rounded-full bg-brand-600 text-white text-lg shadow-lg shadow-brand-600/40 grid place-items-center"><i class="fa-solid fa-plus transition-transform duration-300 group-hover:rotate-45"></i></button>
+</div>`,
+    },
   ],
 });

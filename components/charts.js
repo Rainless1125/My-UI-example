@@ -398,6 +398,96 @@ ${[['造訪首頁', 24800, 100, null], ['查看定價', 11200, 45, '45%'], ['開
     <p class="mt-2 text-[11px] text-ink-faint"><i class="fa-solid fa-rotate mr-1"></i>每 5 秒更新 · 最後更新 14:32:05</p>
   </div>`,
       },
+      {
+        name: '長條折線組合圖',
+        en: 'Bar + Line Combo Chart',
+        tags: ['雙軸', '組合'],
+        spec: [
+          '同一張圖中以長條表示每月訂單數（主色 25% 淡色），以折線表示轉換率（amber，帶資料點），左右各有一條 Y 軸刻度。',
+          '左軸為訂單數、右軸為百分比，刻度文字分別使用對應顏色。',
+          '右上角為圖例，底部為月份標籤。',
+        ],
+        html: `<div class="w-[420px] max-w-full p-5 rounded-2xl border border-line bg-surface shadow-sm">
+    <div class="flex items-center justify-between"><p class="text-sm font-semibold text-ink">訂單與轉換率</p><div class="flex gap-3 text-[11px] text-ink-soft"><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-brand-500/40"></span>訂單</span><span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-amber-500"></span>轉換率</span></div></div>
+    <svg viewBox="0 0 360 170" class="mt-3 w-full" aria-hidden="true">
+      <g stroke="rgb(var(--line))">${[10, 50, 90, 130].map((y) => `<line x1="30" x2="330" y1="${y}" y2="${y}"/>`).join('')}</g>
+      <g font-size="9">${['600', '400', '200', '0'].map((t, i) => `<text x="24" y="${13 + i * 40}" text-anchor="end" fill="#6366f1">${t}</text>`).join('')}${['6%', '4%', '2%', '0%'].map((t, i) => `<text x="336" y="${13 + i * 40}" fill="#d97706">${t}</text>`).join('')}</g>
+      ${rev.map((v, i) => `<rect x="${42 + i * 41}" y="${130 - v * 1.2}" width="22" height="${v * 1.2}" rx="3" fill="rgb(99 102 241 / .3)"/>`).join('')}
+      ${(() => { const c = [2.8, 3.1, 3.0, 3.9, 3.6, 4.4, 4.8]; const pts = c.map((v, i) => [53 + i * 41, 130 - v * 20]); return `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + p.join(' ')).join(' ')}" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>` + pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="rgb(var(--surface))" stroke="#f59e0b" stroke-width="2"/>`).join(''); })()}
+      ${months.map((m, i) => `<text x="${53 + i * 41}" y="148" font-size="9" text-anchor="middle" fill="rgb(var(--ink-faint))">${m}</text>`).join('')}
+    </svg>
+  </div>`,
+      },
+      {
+        name: '矩形樹狀圖',
+        en: 'Treemap',
+        tags: ['佔比', '階層'],
+        spec: [
+          '以巢狀 flex / grid 排列的矩形樹狀圖，每個矩形面積代表該類別的營收佔比，矩形內左上顯示類別名稱、左下顯示金額與百分比。',
+          '顏色依大類別區分（indigo 系、teal 系、amber 系），同類別子項使用同色系不同深淺。',
+          '矩形之間間距 3px、圓角 6px，hover 時加上白色內框。',
+        ],
+        html: `<div class="w-[420px] max-w-full p-5 rounded-2xl border border-line bg-surface shadow-sm">
+    <p class="text-sm font-semibold text-ink">營收組成</p>
+    <div class="mt-3 h-56 flex gap-[3px] text-white text-[11px]">
+      <div class="w-[46%] flex flex-col gap-[3px]"><div class="flex-[3] p-2.5 rounded-md bg-indigo-600 flex flex-col justify-between hover:ring-2 hover:ring-inset hover:ring-white/70"><span class="font-semibold">筆電</span><span class="opacity-80">$2.4M · 28%</span></div><div class="flex-[2] p-2.5 rounded-md bg-indigo-400 flex flex-col justify-between hover:ring-2 hover:ring-inset hover:ring-white/70"><span class="font-semibold">平板</span><span class="opacity-80">$1.5M · 18%</span></div></div>
+      <div class="flex-1 flex flex-col gap-[3px]">
+        <div class="flex-[3] flex gap-[3px]"><div class="flex-[3] p-2.5 rounded-md bg-teal-600 flex flex-col justify-between hover:ring-2 hover:ring-inset hover:ring-white/70"><span class="font-semibold">耳機</span><span class="opacity-80">$1.6M · 19%</span></div><div class="flex-[2] p-2.5 rounded-md bg-teal-400 flex flex-col justify-between hover:ring-2 hover:ring-inset hover:ring-white/70"><span class="font-semibold">喇叭</span><span class="opacity-80">12%</span></div></div>
+        <div class="flex-[2] flex gap-[3px]"><div class="flex-[3] p-2.5 rounded-md bg-amber-500 flex flex-col justify-between hover:ring-2 hover:ring-inset hover:ring-white/70"><span class="font-semibold">配件</span><span class="opacity-80">15%</span></div><div class="flex-1 p-2 rounded-md bg-amber-300 text-amber-900 flex flex-col justify-between hover:ring-2 hover:ring-inset hover:ring-white/70"><span class="font-semibold">其他</span><span>8%</span></div></div>
+      </div>
+    </div>
+  </div>`,
+      },
+      {
+        name: '徑向長條圖',
+        en: 'Radial Bar Chart',
+        tags: ['環形', '比較'],
+        spec: [
+          '四條同心圓弧長條（SVG），每條代表一個通路的目標達成率，起點在頂部、順時針延伸，最大為 270 度。',
+          '每條弧線起點左側標示通路名稱與百分比，顏色分別為 indigo、sky、emerald、amber，未達部分為淡灰軌道。',
+          '弧線粗 10px、端點圓角。',
+        ],
+        html: `<div class="w-80 p-5 rounded-2xl border border-line bg-surface shadow-sm">
+    <p class="text-sm font-semibold text-ink">通路目標達成率</p>
+    <svg viewBox="0 0 200 200" class="mt-2 w-full" aria-hidden="true">
+      ${[['官網', 0.86, '#6366f1', 80], ['App', 0.72, '#0ea5e9', 64], ['門市', 0.58, '#10b981', 48], ['批發', 0.41, '#f59e0b', 32]].map(([n, p, c, r]) => { const C = 2 * Math.PI * r; const track = C * 0.75; return `<circle cx="100" cy="100" r="${r}" fill="none" stroke="rgb(var(--subtle))" stroke-width="10" stroke-linecap="round" stroke-dasharray="${track.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(track * p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/><text x="94" y="${100 - r + 3.5}" text-anchor="end" font-size="9" fill="rgb(var(--ink-soft))">${n} ${Math.round(p * 100)}%</text>`; }).join('')}
+    </svg>
+  </div>`,
+      },
+      {
+        name: '箱形圖',
+        en: 'Box Plot',
+        tags: ['統計', '分佈'],
+        spec: [
+          '水平箱形圖比較四個團隊的回應時間分佈：每列為鬚線（最小到最大）、箱體（Q1 到 Q3，主色 20% 填色與主色邊框）與中位數垂直線。',
+          '離群值以小空心圓標示在鬚線外；底部為 0–60 分鐘的刻度軸。',
+          '左側為團隊名稱，右側顯示中位數數值。',
+        ],
+        html: `<div class="w-[420px] max-w-full p-5 rounded-2xl border border-line bg-surface shadow-sm">
+    <p class="text-sm font-semibold text-ink">客服回應時間（分鐘）</p>
+    <div class="mt-4 space-y-4 text-xs">
+      ${[['A 組', 4, 10, 15, 22, 34, [48]], ['B 組', 6, 14, 20, 28, 40, []], ['C 組', 2, 6, 9, 13, 20, [31, 44]], ['D 組', 10, 18, 26, 35, 52, []]].map(([n, mn, q1, md, q3, mx, out]) => `<div class="grid grid-cols-[44px_1fr_32px] items-center gap-3"><span class="text-ink-soft">${n}</span><div class="relative h-6"><span class="absolute top-1/2 h-px bg-ink-faint" style="left:${mn / 0.6}%;width:${(mx - mn) / 0.6}%"></span><span class="absolute top-1 bottom-1 w-px bg-ink-faint" style="left:${mn / 0.6}%"></span><span class="absolute top-1 bottom-1 w-px bg-ink-faint" style="left:${mx / 0.6}%"></span><span class="absolute inset-y-0 rounded bg-brand-500/20 border border-brand-500" style="left:${q1 / 0.6}%;width:${(q3 - q1) / 0.6}%"></span><span class="absolute inset-y-0 w-0.5 bg-brand-700 dark:bg-brand-300" style="left:${md / 0.6}%"></span>${out.map((o) => `<span class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2 h-2 rounded-full border border-rose-500" style="left:${o / 0.6}%"></span>`).join('')}</div><span class="text-right font-semibold text-ink tabular-nums">${md}</span></div>`).join('')}
+      <div class="grid grid-cols-[44px_1fr_32px] gap-3 text-[10px] text-ink-faint"><span></span><div class="flex justify-between"><span>0</span><span>15</span><span>30</span><span>45</span><span>60</span></div><span></span></div>
+    </div>
+  </div>`,
+      },
+      {
+        name: '問卷回應比例條',
+        en: 'Likert Stacked Bars',
+        tags: ['問卷', '100% 堆疊'],
+        wide: true,
+        spec: [
+          '每個問題一條 100% 水平堆疊長條，五段分別代表非常不同意（rose-500）、不同意（rose-300）、普通（灰）、同意（emerald-300）、非常同意（emerald-500）。',
+          '每段內顯示百分比（寬度太小時隱藏文字），左側為問題文字，右側為「正向比例」數字。',
+          '上方為五段的色彩圖例。',
+        ],
+        html: `<div class="w-full max-w-3xl p-5 rounded-2xl border border-line bg-surface shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3"><p class="text-sm font-semibold text-ink">員工滿意度調查</p><div class="flex flex-wrap gap-3 text-[11px] text-ink-soft">${[['bg-rose-500', '非常不同意'], ['bg-rose-300', '不同意'], ['bg-line', '普通'], ['bg-emerald-300', '同意'], ['bg-emerald-500', '非常同意']].map(([c, t]) => `<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm ${c}"></span>${t}</span>`).join('')}</div></div>
+    <div class="mt-5 space-y-3 text-xs">
+      ${[['我對工作內容感到滿意', [4, 8, 18, 42, 28]], ['我清楚團隊的目標', [2, 6, 12, 38, 42]], ['我覺得薪資合理', [12, 20, 30, 26, 12]], ['我願意推薦朋友加入', [6, 10, 22, 34, 28]]].map(([q, v]) => `<div class="grid sm:grid-cols-[180px_1fr_48px] items-center gap-2 sm:gap-3"><span class="text-ink">${q}</span><div class="flex h-6 rounded-md overflow-hidden text-[10px] font-semibold">${v.map((p, i) => `<span class="grid place-items-center ${['bg-rose-500 text-white', 'bg-rose-300 text-rose-900', 'bg-line text-ink-soft', 'bg-emerald-300 text-emerald-900', 'bg-emerald-500 text-white'][i]}" style="width:${p}%">${p >= 8 ? p + '%' : ''}</span>`).join('')}</div><span class="text-right font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">${v[3] + v[4]}%</span></div>`).join('')}
+    </div>
+  </div>`,
+      },
     ],
   });
 })();
