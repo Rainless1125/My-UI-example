@@ -482,5 +482,94 @@
   <div class="mt-5 flex justify-center gap-2"><button type="button" class="h-9 px-4 rounded-[10px] bg-ink text-canvas text-sm font-medium"><i class="fa-solid fa-paper-plane mr-1.5 text-xs"></i>申請存取</button><button type="button" class="h-9 px-4 rounded-[10px] border border-line text-sm font-medium text-ink hover:bg-subtle">切換帳號</button></div>
 </div>`,
     },
+    {
+      name: '批次上傳結果摘要',
+      en: 'Upload Result Summary',
+      tags: ['批次', '部分失敗'],
+      spec: [
+        '批次上傳完成後的摘要警示：標題列為 amber fa-triangle-exclamation 與「4 個檔案中有 1 個上傳失敗」，右側可收合。',
+        '展開的清單中，成功的檔案顯示 emerald fa-circle-check，失敗的檔案顯示 rose fa-circle-xmark 與失敗原因，並附「重試」連結。',
+        '底部為「全部重試」與「略過」按鈕。',
+      ],
+      html: `<div class="w-[400px] max-w-full rounded-xl border border-amber-500/30 bg-surface shadow-soft overflow-hidden text-[13px]">
+  <div class="flex items-center gap-2.5 px-4 h-11 bg-amber-500/[.07] border-b border-amber-500/20"><i class="fa-solid fa-triangle-exclamation text-amber-500"></i><p class="flex-1 font-semibold text-ink">4 個檔案中有 1 個上傳失敗</p></div>
+  <ul class="p-2">
+    ${[['封面.png', '1.2 MB', true], ['規格書.pdf', '3.4 MB', true], ['展示影片.mp4', '超過 100 MB 上限', false], ['筆記.md', '8 KB', true]].map(([n, m, ok]) => `<li class="flex items-center gap-2.5 h-9 px-2 rounded-lg ${ok ? '' : 'bg-rose-500/[.06]'}"><i class="fa-solid ${ok ? 'fa-circle-check text-emerald-500' : 'fa-circle-xmark text-rose-500'}"></i><span class="flex-1 truncate text-ink">${n}</span><span class="text-[11px] ${ok ? 'text-ink-faint' : 'text-rose-600 dark:text-rose-400'}">${m}</span>${ok ? '' : '<button type="button" class="text-[11px] font-semibold text-brand-600 dark:text-brand-400">重試</button>'}</li>`).join('')}
+  </ul>
+  <div class="flex justify-end gap-2 px-4 pb-3"><button type="button" class="h-8 px-3 rounded-lg text-xs font-medium text-ink-soft hover:bg-subtle">略過</button><button type="button" class="h-8 px-3 rounded-lg bg-ink text-canvas text-xs font-medium"><i class="fa-solid fa-rotate-right mr-1.5"></i>全部重試</button></div>
+</div>`,
+    },
+    {
+      name: '維護倒數橫幅',
+      en: 'Maintenance Countdown Banner',
+      tags: ['維護', '倒數'],
+      wide: true,
+      spec: [
+        '頁面頂部的維護預告橫幅：左側 fa-screwdriver-wrench 圖示與「系統將於今晚 23:00 進行維護，預計 30 分鐘」。',
+        '右側為倒數計時方塊（時 : 分 : 秒，等寬數字，深色小方塊），以及「查看詳情」連結與關閉按鈕。',
+        '橫幅為 sky 淡底與細邊框，窄螢幕時倒數區移到下一行。',
+      ],
+      html: `<div data-dismiss class="w-full max-w-3xl flex flex-wrap items-center gap-3 px-4 py-3 rounded-xl bg-sky-500/[.07] border border-sky-500/25 text-sm">
+  <span class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-600 grid place-items-center"><i class="fa-solid fa-screwdriver-wrench text-xs"></i></span>
+  <p class="flex-1 min-w-[200px] text-ink">系統將於今晚 <span class="font-semibold">23:00</span> 進行維護，預計 30 分鐘</p>
+  <div class="flex items-center gap-1 font-mono text-xs">${['04', '12', '38'].map((n, i) => `${i ? '<span class="text-ink-faint">:</span>' : ''}<span class="w-8 h-7 rounded-md bg-ink text-canvas grid place-items-center font-semibold">${n}</span>`).join('')}</div>
+  <a href="#" onclick="return false" class="text-xs font-medium text-sky-700 dark:text-sky-300 hover:underline">查看詳情</a>
+  <button type="button" onclick="UIK.dismiss(this)" aria-label="關閉" class="w-7 h-7 rounded-lg grid place-items-center text-ink-faint hover:bg-sky-500/10"><i class="fa-solid fa-xmark text-xs"></i></button>
+</div>`,
+    },
+    {
+      name: '成就解鎖通知',
+      en: 'Achievement Toast',
+      tags: ['遊戲化', 'Toast'],
+      spec: [
+        'Toast 左側為漸層六角形徽章（fa-medal），周圍散佈幾個小型 fa-star 裝飾並帶輕微浮動動畫。',
+        '文字為小字「成就解鎖」、粗體標題「連續學習 7 天」與「+50 XP」emerald 膠囊。',
+        'Toast 為深色背景，右側為「查看」按鈕。',
+      ],
+      html: `<div class="relative w-[360px] max-w-full flex items-center gap-4 p-4 pr-3 rounded-2xl bg-zinc-900 text-white shadow-lift overflow-hidden">
+  <i class="fa-solid fa-star absolute left-3 top-2 text-[8px] text-amber-300 animate-float"></i><i class="fa-solid fa-star absolute left-16 bottom-2 text-[6px] text-pink-300 animate-float [animation-delay:.6s]"></i>
+  <span class="w-12 h-14 shrink-0 [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)] bg-gradient-to-b from-amber-300 to-orange-500 grid place-items-center text-lg"><i class="fa-solid fa-medal"></i></span>
+  <div class="flex-1"><p class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">成就解鎖</p><p class="font-semibold">連續學習 7 天</p><span class="mt-1 inline-block px-1.5 rounded bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold">+50 XP</span></div>
+  <button type="button" class="h-8 px-3 rounded-lg bg-white/10 text-xs font-medium hover:bg-white/20">查看</button>
+</div>`,
+    },
+    {
+      name: '新手任務清單',
+      en: 'Onboarding Checklist',
+      tags: ['新手引導', '進度'],
+      spec: [
+        '側邊浮動的新手任務卡：標題「開始使用」、進度環（SVG，2 / 5）與收合按鈕。',
+        '任務清單中，已完成項目為 emerald 實心勾選與刪除線，下一個任務以淡主色底強調並附「開始」按鈕，其餘為灰色空心圓。',
+        '卡片底部為「略過引導」文字按鈕。',
+      ],
+      html: `<div class="w-80 rounded-2xl border border-line bg-surface shadow-lift">
+  <div class="flex items-center gap-3 p-4 border-b border-line">
+    <div class="relative w-10 h-10"><svg viewBox="0 0 40 40" class="w-10 h-10 -rotate-90"><circle cx="20" cy="20" r="16" fill="none" stroke="rgb(var(--subtle))" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round" stroke-dasharray="40.2 100.5"/></svg><span class="absolute inset-0 grid place-items-center text-[10px] font-semibold text-ink">2/5</span></div>
+    <div class="flex-1"><p class="font-semibold text-ink">開始使用</p><p class="text-xs text-ink-faint">完成任務以解鎖完整功能</p></div>
+    <button type="button" aria-label="收合" class="w-7 h-7 rounded-lg text-ink-faint hover:bg-subtle"><i class="fa-solid fa-chevron-down text-xs"></i></button>
+  </div>
+  <ul class="p-2 text-[13px]">
+    ${[['建立帳號', 'done'], ['上傳頭像', 'done'], ['邀請一位成員', 'next'], ['建立第一個專案', 'todo'], ['串接 Slack', 'todo']].map(([t, s]) => `<li class="flex items-center gap-3 h-10 px-2.5 rounded-lg ${s === 'next' ? 'bg-brand-500/[.07]' : ''}">${s === 'done' ? '<span class="w-5 h-5 rounded-full bg-emerald-500 text-white grid place-items-center text-[9px]"><i class="fa-solid fa-check"></i></span>' : `<span class="w-5 h-5 rounded-full border-2 ${s === 'next' ? 'border-brand-500' : 'border-line'}"></span>`}<span class="flex-1 ${s === 'done' ? 'line-through text-ink-faint' : s === 'next' ? 'font-medium text-ink' : 'text-ink-soft'}">${t}</span>${s === 'next' ? '<button type="button" class="h-7 px-2.5 rounded-md bg-brand-600 text-white text-[11px] font-semibold">開始</button>' : ''}</li>`).join('')}
+  </ul>
+  <button type="button" class="w-full h-10 border-t border-line text-xs text-ink-faint hover:text-ink">略過引導</button>
+</div>`,
+    },
+    {
+      name: '資料過期提示',
+      en: 'Stale Data Notice',
+      tags: ['同步', '重新整理'],
+      spec: [
+        '儀表板頂部的細長提示列：fa-clock-rotate-left 圖示與「資料更新於 15 分鐘前，可能不是最新數字」。',
+        '右側為「重新整理」按鈕，點擊後圖示旋轉並顯示載入狀態，完成後提示列變成 emerald「已更新為最新資料」。',
+        '提示列為 amber 淡底，高度 40px。',
+      ],
+      html: `<div class="group w-full max-w-lg" data-state="">
+  <div class="flex items-center gap-2.5 h-10 px-4 rounded-xl bg-amber-500/[.08] border border-amber-500/25 text-[13px] group-data-[state=done]:hidden">
+    <i class="fa-solid fa-clock-rotate-left text-amber-600"></i><span class="flex-1 text-ink">資料更新於 15 分鐘前，可能不是最新數字</span>
+    <button type="button" onclick="const g=this.closest('[data-state]');UIK.state(g,['run','done'],[1200,2500])" class="h-7 px-2.5 rounded-md bg-surface border border-line text-xs font-medium text-ink"><i class="fa-solid fa-rotate-right mr-1 group-data-[state=run]:animate-spin"></i>重新整理</button>
+  </div>
+  <div class="hidden items-center gap-2.5 h-10 px-4 rounded-xl bg-emerald-500/[.08] border border-emerald-500/25 text-[13px] text-emerald-700 dark:text-emerald-300 group-data-[state=done]:flex"><i class="fa-solid fa-circle-check"></i>已更新為最新資料</div>
+</div>`,
+    },
   ],
 });

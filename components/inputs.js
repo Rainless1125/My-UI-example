@@ -550,5 +550,100 @@
   </div>
 </div>`,
     },
+    {
+      name: '單位數字輸入',
+      en: 'Number Input with Unit',
+      tags: ['數字', '單位'],
+      spec: [
+        '數字輸入框右側內嵌灰色單位文字（「公斤」），最右側為上下排列的兩個小箭頭按鈕（fa-chevron-up / fa-chevron-down）用來增減。',
+        '隱藏原生數字箭頭，數字使用等寬字靠右對齊；箭頭按鈕以 1px 分隔線與輸入區隔開。',
+        '下方以灰色小字提示允許範圍「0.5 – 50 公斤」。',
+      ],
+      html: `<div class="w-60">
+  <label class="block mb-1.5 text-sm font-medium text-ink" for="unit-kg">包裹重量</label>
+  <div data-stepper data-min="1" data-max="50" class="flex h-10 rounded-[10px] border border-line bg-surface shadow-sm focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/15 transition">
+    <input id="unit-kg" data-value type="number" value="12" class="flex-1 min-w-0 px-3 bg-transparent text-right text-sm tabular-nums text-ink focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none">
+    <span class="pr-3 grid place-items-center text-sm text-ink-faint">公斤</span>
+    <span class="flex flex-col border-l border-line"><button type="button" onclick="UIK.step(this,1)" aria-label="增加" class="flex-1 w-7 grid place-items-center text-ink-faint hover:text-ink hover:bg-subtle rounded-tr-[10px]"><i class="fa-solid fa-chevron-up text-[8px]"></i></button><button type="button" onclick="UIK.step(this,-1)" aria-label="減少" class="flex-1 w-7 grid place-items-center text-ink-faint hover:text-ink hover:bg-subtle border-t border-line rounded-br-[10px]"><i class="fa-solid fa-chevron-down text-[8px]"></i></button></span>
+  </div>
+  <p class="mt-1.5 text-xs text-ink-faint">可寄送範圍 1 – 50 公斤</p>
+</div>`,
+    },
+    {
+      name: '確認密碼比對',
+      en: 'Password Confirmation',
+      tags: ['密碼', '即時驗證'],
+      spec: [
+        '「新密碼」與「確認密碼」兩個欄位上下排列，輸入確認密碼時即時比對。',
+        '兩者一致時確認欄位右側出現 emerald fa-circle-check 與「密碼一致」；不一致時為 rose fa-circle-xmark 與「兩次輸入的密碼不同」。',
+        '確認欄位為空時不顯示任何提示。',
+      ],
+      html: `<div class="w-80 space-y-4" data-pwmatch>
+  <div><label class="block mb-1.5 text-sm font-medium text-ink" for="pw-new">新密碼</label><input id="pw-new" type="password" value="Atlas2026!" oninput="this.closest('[data-pwmatch]').querySelector('#pw-confirm').dispatchEvent(new Event('input'))" class="w-full h-10 px-3 rounded-[10px] border border-line bg-surface text-sm text-ink focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15"></div>
+  <div>
+    <label class="block mb-1.5 text-sm font-medium text-ink" for="pw-confirm">確認密碼</label>
+    <input id="pw-confirm" type="password" placeholder="再輸入一次" oninput="const g=this.closest('[data-pwmatch]'),a=g.querySelector('#pw-new').value,v=this.value,o=g.querySelector('[data-out]');o.className=v?(v===a?'mt-1.5 text-xs text-emerald-600 dark:text-emerald-400':'mt-1.5 text-xs text-rose-600 dark:text-rose-400'):'hidden';o.innerHTML=v===a?'<i class=&quot;fa-solid fa-circle-check mr-1&quot;></i>密碼一致':'<i class=&quot;fa-solid fa-circle-xmark mr-1&quot;></i>兩次輸入的密碼不同'" class="w-full h-10 px-3 rounded-[10px] border border-line bg-surface text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15">
+    <p data-out class="hidden"></p>
+  </div>
+</div>`,
+    },
+    {
+      name: '搜尋與最近紀錄',
+      en: 'Search with Recent Chips',
+      tags: ['搜尋', '歷史'],
+      spec: [
+        '大型搜尋框（高 48px、圓角 14px），左側 fa-magnifying-glass，右側為 fa-microphone 語音輸入按鈕。',
+        '搜尋框下方為「最近搜尋」小標與一排可點擊的膠囊，每個膠囊左側有 fa-clock-rotate-left 圖示、右側有移除用 fa-xmark。',
+        '最右側為「清除全部」文字按鈕。',
+      ],
+      html: `<div class="w-[420px] max-w-full">
+  <label class="relative block"><i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-ink-faint"></i><input type="search" placeholder="搜尋商品、品牌或分類" class="w-full h-12 pl-11 pr-12 rounded-[14px] border border-line bg-surface text-sm text-ink placeholder:text-ink-faint shadow-sm focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15"><button type="button" aria-label="語音搜尋" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg grid place-items-center text-ink-faint hover:text-ink hover:bg-subtle"><i class="fa-solid fa-microphone"></i></button></label>
+  <div class="mt-3 flex items-center justify-between"><p class="text-xs font-medium text-ink-faint">最近搜尋</p><button type="button" class="text-xs text-ink-faint hover:text-ink">清除全部</button></div>
+  <div class="mt-2 flex flex-wrap gap-2">${['無線耳機', '露營椅', '機械鍵盤', '保溫瓶'].map((t) => `<span class="inline-flex items-center gap-1.5 h-8 pl-3 pr-1.5 rounded-full bg-subtle text-[13px] text-ink-soft hover:text-ink transition"><i class="fa-solid fa-clock-rotate-left text-[10px] text-ink-faint"></i><button type="button" class="hover:underline">${t}</button><button type="button" aria-label="移除 ${t}" onclick="this.parentElement.remove()" class="w-5 h-5 rounded-full grid place-items-center text-ink-faint hover:bg-surface"><i class="fa-solid fa-xmark text-[9px]"></i></button></span>`).join('')}</div>
+</div>`,
+    },
+    {
+      name: '地址表單組',
+      en: 'Address Fieldset',
+      tags: ['地址', '表單'],
+      spec: [
+        '台灣地址的欄位組合：第一列為「縣市」與「鄉鎮市區」兩個下拉選單與較窄的「郵遞區號」唯讀欄位，第二列為完整寬度的詳細地址。',
+        '下拉選單右側為 fa-chevron-down，郵遞區號欄為淺灰底、等寬數字。',
+        '最下方為「設為預設地址」核取方塊；整組外框為 fieldset 並附 legend 標題。',
+      ],
+      html: `<fieldset class="w-[420px] max-w-full p-5 rounded-2xl border border-line bg-surface">
+  <legend class="px-1.5 text-sm font-semibold text-ink"><i class="fa-solid fa-location-dot text-ink-faint mr-1.5"></i>收件地址</legend>
+  <div class="grid grid-cols-[1fr_1fr_88px] gap-2">
+    <div class="relative"><select aria-label="縣市" class="w-full h-10 pl-3 pr-8 rounded-[10px] border border-line bg-surface text-sm text-ink appearance-none focus:outline-none focus:border-brand-500"><option>台北市</option><option>新北市</option></select><i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-ink-faint pointer-events-none"></i></div>
+    <div class="relative"><select aria-label="鄉鎮市區" class="w-full h-10 pl-3 pr-8 rounded-[10px] border border-line bg-surface text-sm text-ink appearance-none focus:outline-none focus:border-brand-500"><option>大安區</option><option>信義區</option></select><i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-ink-faint pointer-events-none"></i></div>
+    <input aria-label="郵遞區號" value="106" readonly class="h-10 px-3 rounded-[10px] border border-line bg-subtle text-sm font-mono text-ink-soft text-center">
+  </div>
+  <input aria-label="詳細地址" placeholder="路名、巷弄、門牌與樓層" class="mt-2 w-full h-10 px-3 rounded-[10px] border border-line bg-surface text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15">
+  <label class="mt-3 flex items-center gap-2 text-sm text-ink-soft"><input type="checkbox" checked class="w-4 h-4 accent-brand-600">設為預設地址</label>
+</fieldset>`,
+    },
+    {
+      name: '精簡富文字編輯器',
+      en: 'Mini Rich Text Editor',
+      tags: ['編輯器', 'contenteditable'],
+      spec: [
+        '頂部工具列：段落樣式下拉、粗體 / 斜體 / 底線、項目清單、連結與程式碼圖示按鈕，按鈕群組之間以短分隔線區隔。',
+        '下方為 contenteditable 編輯區，內有標題、段落與一個項目清單示範內容；focus 時外框轉為主色。',
+        '底部狀態列顯示字數與「已自動儲存」fa-cloud 提示。',
+      ],
+      html: `<div class="w-[460px] max-w-full rounded-xl border border-line bg-surface shadow-sm focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/15 transition">
+  <div class="flex items-center gap-0.5 p-1.5 border-b border-line text-ink-soft">
+    <button type="button" class="h-8 px-2 rounded-md text-xs font-medium hover:bg-subtle">內文 <i class="fa-solid fa-chevron-down text-[8px] ml-1"></i></button>
+    <span class="w-px h-5 mx-1 bg-line"></span>
+    ${[['fa-bold', '粗體', 'bold'], ['fa-italic', '斜體', 'italic'], ['fa-underline', '底線', 'underline']].map(([i, l, c]) => `<button type="button" aria-label="${l}" onmousedown="event.preventDefault();document.execCommand('${c}')" class="w-8 h-8 rounded-md grid place-items-center hover:bg-subtle hover:text-ink"><i class="fa-solid ${i} text-xs"></i></button>`).join('')}
+    <span class="w-px h-5 mx-1 bg-line"></span>
+    <button type="button" aria-label="項目清單" onmousedown="event.preventDefault();document.execCommand('insertUnorderedList')" class="w-8 h-8 rounded-md grid place-items-center hover:bg-subtle hover:text-ink"><i class="fa-solid fa-list-ul text-xs"></i></button>
+    <button type="button" aria-label="連結" class="w-8 h-8 rounded-md grid place-items-center hover:bg-subtle hover:text-ink"><i class="fa-solid fa-link text-xs"></i></button>
+    <button type="button" aria-label="程式碼" class="w-8 h-8 rounded-md grid place-items-center hover:bg-subtle hover:text-ink"><i class="fa-solid fa-code text-xs"></i></button>
+  </div>
+  <div contenteditable="true" class="min-h-[120px] px-4 py-3 text-sm text-ink leading-relaxed focus:outline-none [&_h4]:font-semibold [&_h4]:mb-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mt-1"><h4>本週工作摘要</h4><p>首頁改版已進入<b>測試階段</b>，預計下週上線。</p><ul><li>修正結帳頁面問題</li><li>完成深色模式</li></ul></div>
+  <div class="flex items-center justify-between px-4 h-9 border-t border-line text-[11px] text-ink-faint"><span>42 字</span><span><i class="fa-solid fa-cloud mr-1"></i>已自動儲存</span></div>
+</div>`,
+    },
   ],
 });

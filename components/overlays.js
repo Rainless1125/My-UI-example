@@ -604,5 +604,112 @@
   <div class="mt-5 grid grid-cols-2 gap-2"><button type="button" class="h-10 rounded-[10px] border border-line text-sm font-medium text-ink hover:bg-subtle">重新選擇</button><button type="button" class="h-10 rounded-[10px] bg-ink text-canvas text-sm font-medium">套用頭像</button></div>
 </div>`,
     },
+    {
+      name: '選擇成員對話框',
+      en: 'Member Picker Dialog',
+      tags: ['多選', '搜尋'],
+      spec: [
+        '對話框頂部為標題「指派負責人」，下方搜尋框內以膠囊顯示已選成員（可移除）。',
+        '成員清單每列為頭像、姓名、職稱與右側核取方塊，已選項目背景為淡主色；清單上方以小標分為「建議」與「所有成員」。',
+        '底部顯示「已選 2 位」與「取消 / 確認」按鈕。',
+      ],
+      html: `<div role="dialog" aria-modal="true" class="w-[400px] max-w-full rounded-2xl border border-line bg-surface shadow-lift">
+  <div class="flex items-center justify-between px-5 h-14 border-b border-line"><h4 class="font-semibold text-ink">指派負責人</h4><button type="button" aria-label="關閉" class="w-8 h-8 rounded-lg text-ink-faint hover:bg-subtle"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="p-4">
+    <div class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-[10px] border border-brand-500 ring-4 ring-brand-500/15">${['王雅琪', '陳俊宏'].map((n) => `<span class="inline-flex items-center gap-1 h-7 pl-2 pr-1 rounded-md bg-brand-500/10 text-brand-700 dark:text-brand-300 text-xs font-medium">${n}<button type="button" aria-label="移除" onclick="this.parentElement.remove()" class="w-4 h-4 grid place-items-center"><i class="fa-solid fa-xmark text-[9px]"></i></button></span>`).join('')}<input placeholder="搜尋成員" class="flex-1 min-w-[80px] h-7 px-1 bg-transparent text-sm text-ink placeholder:text-ink-faint focus:outline-none"></div>
+    <p class="mt-4 mb-1 px-1 text-[11px] font-semibold text-ink-faint">建議</p>
+    ${[['王', 'bg-sky-500', '王雅琪', '產品經理', true], ['陳', 'bg-amber-500', '陳俊宏', '前端工程師', true], ['林', 'bg-pink-500', '林佳穎', '設計師', false], ['黃', 'bg-emerald-500', '黃志偉', '後端工程師', false]].map(([a, c, n, r, on], i) => `${i === 2 ? '<p class="mt-3 mb-1 px-1 text-[11px] font-semibold text-ink-faint">所有成員</p>' : ''}<label class="flex items-center gap-3 px-2 h-12 rounded-lg cursor-pointer hover:bg-subtle has-[:checked]:bg-brand-500/[.06]"><span class="w-8 h-8 rounded-full ${c} text-white grid place-items-center text-xs">${a}</span><span class="flex-1"><span class="block text-sm text-ink">${n}</span><span class="block text-[11px] text-ink-faint">${r}</span></span><input type="checkbox" ${on ? 'checked' : ''} class="w-4 h-4 accent-brand-600"></label>`).join('')}
+  </div>
+  <div class="flex items-center justify-between px-5 h-14 border-t border-line"><span class="text-xs text-ink-faint">已選 2 位</span><div class="flex gap-2"><button type="button" class="h-9 px-3.5 rounded-[10px] text-sm text-ink-soft hover:bg-subtle">取消</button><button type="button" class="h-9 px-4 rounded-[10px] bg-ink text-canvas text-sm font-medium">確認</button></div></div>
+</div>`,
+    },
+    {
+      name: '全螢幕搜尋浮層',
+      en: 'Fullscreen Search Overlay',
+      tags: ['搜尋', '浮層'],
+      wide: true,
+      spec: [
+        '覆蓋整個視窗的搜尋浮層：背景為頁面底色 95% 透明度並模糊，頂部為超大搜尋框（字級 24px、無邊框、底部 2px 線條）與右側 Esc 關閉提示。',
+        '下方分為兩欄：左欄「熱門搜尋」以編號列出，右欄「依分類瀏覽」為圖示格狀按鈕。',
+        '浮層內容最大寬度 720px 並水平置中。',
+      ],
+      html: `<div class="relative w-full max-w-3xl h-[380px] rounded-2xl border border-line overflow-hidden">
+  <div class="absolute inset-0 p-6 space-y-3"><div class="h-5 w-40 rounded bg-subtle"></div><div class="h-24 rounded-xl bg-subtle"></div><div class="h-3 w-3/4 rounded bg-subtle"></div></div>
+  <div class="absolute inset-0 bg-canvas/95 backdrop-blur-md p-8">
+    <div class="max-w-[720px] mx-auto">
+      <div class="flex items-center gap-4 border-b-2 border-ink pb-3"><i class="fa-solid fa-magnifying-glass text-xl text-ink-faint"></i><input placeholder="你在找什麼？" class="flex-1 bg-transparent text-2xl font-medium text-ink placeholder:text-ink-faint/70 focus:outline-none"><span class="text-xs text-ink-faint"><kbd class="px-1.5 py-0.5 rounded border border-line font-sans">Esc</kbd> 關閉</span></div>
+      <div class="mt-8 grid sm:grid-cols-2 gap-8">
+        <div><p class="text-xs font-semibold uppercase tracking-wider text-ink-faint">熱門搜尋</p><ol class="mt-3 space-y-2.5 text-sm">${['降噪耳機', '機械鍵盤', '人體工學椅', '4K 螢幕'].map((t, i) => `<li><a href="#" onclick="return false" class="flex items-center gap-3 text-ink hover:text-brand-600"><span class="w-4 font-mono text-xs ${i < 3 ? 'text-brand-600 dark:text-brand-400 font-semibold' : 'text-ink-faint'}">${i + 1}</span>${t}</a></li>`).join('')}</ol></div>
+        <div><p class="text-xs font-semibold uppercase tracking-wider text-ink-faint">依分類瀏覽</p><div class="mt-3 grid grid-cols-3 gap-2">${[['fa-headphones', '音訊'], ['fa-laptop', '電腦'], ['fa-camera', '攝影'], ['fa-gamepad', '遊戲'], ['fa-house', '居家'], ['fa-person-running', '運動']].map(([ic, t]) => `<a href="#" onclick="return false" class="p-2.5 rounded-xl border border-line bg-surface text-center text-xs text-ink-soft hover:border-brand-500 hover:text-brand-600"><i class="fa-solid ${ic} block mb-1 text-base"></i>${t}</a>`).join('')}</div></div>
+      </div>
+    </div>
+  </div>
+</div>`,
+    },
+    {
+      name: '匯出設定對話框',
+      en: 'Export Settings Dialog',
+      tags: ['匯出', '表單'],
+      spec: [
+        '對話框標題「匯出報表」，第一區為檔案格式單選卡（CSV、Excel、PDF，各附 fa-file-csv / fa-file-excel / fa-file-pdf 圖示），選取的卡片有主色外框。',
+        '第二區為日期範圍下拉，第三區為核取方塊「包含圖表」「僅匯出篩選後的資料」。',
+        '底部為「匯出」主要按鈕（fa-download）與預估檔案大小說明。',
+      ],
+      html: `<div role="dialog" aria-modal="true" class="w-[400px] max-w-full p-5 rounded-2xl border border-line bg-surface shadow-lift">
+  <div class="flex items-center justify-between"><h4 class="font-semibold text-ink">匯出報表</h4><button type="button" aria-label="關閉" class="w-8 h-8 rounded-lg text-ink-faint hover:bg-subtle"><i class="fa-solid fa-xmark"></i></button></div>
+  <p class="mt-4 mb-2 text-xs font-semibold text-ink-faint">檔案格式</p>
+  <div class="grid grid-cols-3 gap-2 text-center text-xs font-medium">${[['fa-file-csv', 'CSV', 'text-emerald-600'], ['fa-file-excel', 'Excel', 'text-green-700', true], ['fa-file-pdf', 'PDF', 'text-rose-600']].map(([ic, t, c, on]) => `<label class="p-3 rounded-xl border border-line cursor-pointer has-[:checked]:border-brand-500 has-[:checked]:ring-1 has-[:checked]:ring-brand-500 has-[:checked]:bg-brand-500/[.04]"><input type="radio" name="exp" ${on ? 'checked' : ''} class="sr-only"><i class="fa-solid ${ic} text-xl ${c}"></i><span class="block mt-1.5 text-ink">${t}</span></label>`).join('')}</div>
+  <p class="mt-4 mb-2 text-xs font-semibold text-ink-faint">日期範圍</p>
+  <div class="relative"><select class="w-full h-10 pl-3 pr-8 rounded-[10px] border border-line bg-surface text-sm text-ink appearance-none focus:outline-none"><option>近 30 天</option><option>本季</option><option>今年</option></select><i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-ink-faint pointer-events-none"></i></div>
+  <div class="mt-4 space-y-2 text-sm text-ink"><label class="flex items-center gap-2.5"><input type="checkbox" checked class="w-4 h-4 accent-brand-600">包含圖表</label><label class="flex items-center gap-2.5"><input type="checkbox" class="w-4 h-4 accent-brand-600">僅匯出篩選後的資料</label></div>
+  <div class="mt-5 flex items-center justify-between"><span class="text-xs text-ink-faint">預估大小約 2.4 MB</span><button type="button" onclick="UIK.load(this,'已匯出')" class="inline-flex items-center gap-2 h-10 px-4 rounded-[10px] bg-ink text-canvas text-sm font-medium disabled:opacity-70"><i class="fa-solid fa-download"></i><span>匯出</span></button></div>
+</div>`,
+    },
+    {
+      name: '方案變更確認',
+      en: 'Plan Change Confirmation',
+      tags: ['帳單', '確認'],
+      spec: [
+        '升級方案前的確認對話框：頂部以兩張小卡並排顯示「目前方案 → 新方案」，中間以 fa-arrow-right 連接，新方案卡有主色外框。',
+        '下方為費用明細：新方案月費、本期剩餘天數抵扣（emerald 負數）、今日應付金額（粗體大字）。',
+        '底部說明下次扣款日，並有「取消」與「確認升級」按鈕。',
+      ],
+      html: `<div role="dialog" aria-modal="true" class="w-[400px] max-w-full p-6 rounded-2xl border border-line bg-surface shadow-lift">
+  <h4 class="font-semibold text-ink">確認升級方案</h4>
+  <div class="mt-4 flex items-center gap-3">
+    <div class="flex-1 p-3 rounded-xl border border-line"><p class="text-[11px] text-ink-faint">目前方案</p><p class="font-semibold text-ink">入門版</p><p class="text-xs text-ink-faint">NT$ 0 / 月</p></div>
+    <i class="fa-solid fa-arrow-right text-ink-faint"></i>
+    <div class="flex-1 p-3 rounded-xl border-2 border-brand-500 bg-brand-500/[.04]"><p class="text-[11px] text-brand-600 dark:text-brand-400">新方案</p><p class="font-semibold text-ink">專業版</p><p class="text-xs text-ink-faint">NT$ 720 / 月</p></div>
+  </div>
+  <dl class="mt-5 space-y-2 text-sm tabular-nums">
+    <div class="flex justify-between"><dt class="text-ink-soft">專業版月費</dt><dd class="text-ink">NT$ 720</dd></div>
+    <div class="flex justify-between"><dt class="text-ink-soft">本期剩餘 12 天抵扣</dt><dd class="text-emerald-600 dark:text-emerald-400">-NT$ 432</dd></div>
+    <div class="flex justify-between pt-3 border-t border-line"><dt class="font-semibold text-ink">今日應付</dt><dd class="text-xl font-bold text-ink">NT$ 288</dd></div>
+  </dl>
+  <p class="mt-3 text-xs text-ink-faint"><i class="fa-regular fa-calendar mr-1"></i>下次扣款日為 12 月 15 日，金額 NT$ 720。</p>
+  <div class="mt-5 grid grid-cols-2 gap-2"><button type="button" class="h-10 rounded-[10px] border border-line text-sm font-medium text-ink hover:bg-subtle">取消</button><button type="button" class="h-10 rounded-[10px] bg-brand-600 text-white text-sm font-semibold hover:bg-brand-500">確認升級</button></div>
+</div>`,
+    },
+    {
+      name: '聚焦導覽遮罩',
+      en: 'Spotlight Tour Overlay',
+      tags: ['新手引導', '遮罩'],
+      wide: true,
+      spec: [
+        '新手導覽時，整個頁面被半透明黑色遮罩覆蓋，只有被介紹的元素（「新增專案」按鈕）周圍留出圓角挖空區域，挖空處有白色細外框。',
+        '挖空以大範圍 box-shadow（0 0 0 9999px）實作；旁邊為白色說明氣泡，含步驟、標題、說明與「上一步 / 下一步」按鈕。',
+        '氣泡以三角箭頭指向被聚焦的元素。',
+      ],
+      html: `<div class="relative w-full max-w-3xl h-80 rounded-2xl border border-line bg-surface overflow-hidden">
+  <div class="flex items-center justify-between px-5 h-14 border-b border-line"><span class="font-semibold text-ink">我的專案</span><button type="button" class="relative z-10 h-9 px-3.5 rounded-lg bg-ink text-canvas text-sm font-medium shadow-[0_0_0_4px_rgb(var(--surface)),0_0_0_9999px_rgb(0_0_0/.55)]"><i class="fa-solid fa-plus mr-1.5 text-xs"></i>新增專案</button></div>
+  <div class="p-5 grid grid-cols-3 gap-3"><div class="h-24 rounded-xl bg-subtle"></div><div class="h-24 rounded-xl bg-subtle"></div><div class="h-24 rounded-xl bg-subtle"></div></div>
+  <div class="absolute right-5 top-[76px] z-20 w-64 p-4 rounded-xl bg-surface shadow-lift before:absolute before:-top-1.5 before:right-10 before:w-3 before:h-3 before:rotate-45 before:bg-surface">
+    <p class="text-[11px] font-semibold text-brand-600 dark:text-brand-400">步驟 1 / 3</p>
+    <p class="mt-1 font-semibold text-ink">從這裡開始</p>
+    <p class="mt-1 text-[13px] text-ink-soft leading-relaxed">點擊「新增專案」建立你的第一個專案，並邀請團隊加入。</p>
+    <div class="mt-4 flex justify-between"><button type="button" class="text-xs text-ink-faint hover:text-ink">略過</button><div class="flex gap-1.5"><button type="button" disabled class="h-7 px-2.5 rounded-md border border-line text-xs text-ink-faint">上一步</button><button type="button" class="h-7 px-2.5 rounded-md bg-ink text-canvas text-xs font-medium">下一步</button></div></div>
+  </div>
+</div>`,
+    },
   ],
 });

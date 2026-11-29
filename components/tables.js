@@ -453,6 +453,95 @@ ${people.map((p) => `      <tr class="hover:bg-subtle/50 transition-colors"><td 
   ${[['fa-display', '顯示器', [['尺寸', '14.2 吋 Liquid Retina'], ['解析度', '3024 × 1964'], ['更新率', '最高 120Hz']]], ['fa-microchip', '效能', [['處理器', '12 核心 CPU'], ['記憶體', '32 GB 統一記憶體']]], ['fa-battery-full', '電池', [['續航力', '最長 22 小時']]]].map(([ic, t, rows]) => `  <div><p class="mb-2 text-xs font-semibold text-ink"><i class="fa-solid ${ic} mr-1.5 text-ink-faint"></i>${t}</p><dl class="rounded-xl border border-line overflow-hidden divide-y divide-line">${rows.map(([k, v]) => `<div class="grid grid-cols-[120px_1fr]"><dt class="px-3 py-2.5 bg-subtle/60 text-ink-faint">${k}</dt><dd class="px-3 py-2.5 text-ink">${v}</dd></div>`).join('')}</dl></div>`).join('\n')}
   </div>`,
       },
+      {
+        name: '留存率熱度表',
+        en: 'Cohort Retention Table',
+        tags: ['留存', '熱度'],
+        wide: true,
+        spec: [
+          '同期群（cohort）留存率表格：列為註冊月份與人數，欄為第 0–5 個月，每格顯示留存百分比。',
+          '儲存格背景依數值深淺著色（主色不同透明度），數值越高越深，深色格的文字改為白色以維持對比。',
+          '尚未發生的月份留空並以淡斜線表示，表頭為等寬小字。',
+        ],
+        html: `<div class="w-full max-w-3xl p-5 rounded-2xl border border-line bg-surface shadow-sm overflow-x-auto">
+    <p class="text-sm font-semibold text-ink mb-3">使用者留存率</p>
+    <table class="w-full min-w-[520px] text-xs tabular-nums border-separate border-spacing-1">
+      <thead><tr class="text-ink-faint"><th class="text-left font-medium">註冊月份</th><th class="text-right font-medium pr-2">人數</th>${[0, 1, 2, 3, 4, 5].map((m) => `<th class="font-medium">第 ${m} 月</th>`).join('')}</tr></thead>
+      <tbody>
+        ${[['6 月', 1240, [100, 58, 44, 37, 32, 29]], ['7 月', 1380, [100, 61, 47, 40, 35]], ['8 月', 1512, [100, 64, 50, 42]], ['9 月', 1645, [100, 66, 53]], ['10 月', 1890, [100, 69]]].map(([m, n, v]) => `<tr><td class="text-ink font-medium">${m}</td><td class="text-right pr-2 text-ink-faint">${n.toLocaleString()}</td>${Array.from({ length: 6 }, (_, i) => v[i] == null ? '<td class="h-8 rounded-md bg-[repeating-linear-gradient(135deg,transparent_0,transparent_4px,rgb(var(--line)/.6)_4px,rgb(var(--line)/.6)_5px)]"></td>' : `<td class="h-8 rounded-md text-center font-medium ${v[i] >= 55 ? 'text-white' : 'text-ink'}" style="background:rgb(79 70 229 / ${(v[i] / 100 * 0.95).toFixed(2)})">${v[i]}%</td>`).join('')}</tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`,
+      },
+      {
+        name: '懸停列動作表格',
+        en: 'Row Hover Actions',
+        tags: ['hover', '動作'],
+        wide: true,
+        spec: [
+          '一般資料表，滑鼠移到某列時，最右側淡入一組圖示動作按鈕（編輯 fa-pen、複製 fa-copy、封存 fa-box-archive、刪除 fa-trash-can）。',
+          '平時動作欄只顯示灰色的 fa-ellipsis，hover 時隱藏；鍵盤 focus-within 該列時也會顯示動作。',
+          '刪除按鈕 hover 時轉為 rose 色。',
+        ],
+        html: `<div class="w-full max-w-3xl rounded-2xl border border-line bg-surface shadow-sm overflow-hidden text-sm">
+    <div class="grid grid-cols-[1.5fr_1fr_1fr_140px] items-center px-5 h-10 border-b border-line text-xs font-medium text-ink-faint"><span>文件</span><span>擁有者</span><span>更新</span><span></span></div>
+    ${[['產品需求文件 v3', '王雅琪', '2 小時前'], ['Q4 行銷企劃', '林佳穎', '昨天'], ['API 設計規範', '陳俊宏', '3 天前']].map(([d, o, t]) => `<div class="group grid grid-cols-[1.5fr_1fr_1fr_140px] items-center px-5 h-12 border-b border-line last:border-0 hover:bg-subtle/50 focus-within:bg-subtle/50"><span class="text-ink font-medium"><i class="fa-regular fa-file-lines mr-2 text-ink-faint"></i>${d}</span><span class="text-ink-soft">${o}</span><span class="text-ink-faint">${t}</span><span class="relative flex justify-end"><i class="fa-solid fa-ellipsis text-ink-faint group-hover:opacity-0 group-focus-within:opacity-0 transition-opacity"></i><span class="absolute right-0 top-1/2 -translate-y-1/2 flex gap-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">${[['fa-pen', '編輯', ''], ['fa-copy', '複製', ''], ['fa-box-archive', '封存', ''], ['fa-trash-can', '刪除', 'hover:!text-rose-600 hover:!bg-rose-500/10']].map(([ic, l, x]) => `<button type="button" aria-label="${l}" class="w-7 h-7 rounded-md grid place-items-center text-ink-faint hover:text-ink hover:bg-surface ${x}"><i class="fa-regular ${ic} text-xs"></i></button>`).join('')}</span></span></div>`).join('')}
+  </div>`,
+      },
+      {
+        name: '變更差異表',
+        en: 'Change Diff Table',
+        tags: ['稽核', '差異'],
+        spec: [
+          '稽核紀錄中的欄位變更表：三欄為欄位名稱、舊值、新值。',
+          '舊值以 rose 淡底與刪除線呈現，新值以 emerald 淡底呈現，中間以 fa-arrow-right 連接；未變更的欄位以灰色顯示。',
+          '表格上方為變更者頭像、動作描述與時間。',
+        ],
+        html: `<div class="w-[440px] max-w-full rounded-2xl border border-line bg-surface shadow-sm text-[13px]">
+    <div class="flex items-center gap-2.5 px-4 h-12 border-b border-line"><span class="w-7 h-7 rounded-full bg-sky-500 text-white grid place-items-center text-[11px]">王</span><p class="flex-1 text-ink-soft"><span class="font-semibold text-ink">王雅琪</span> 更新了客戶資料</p><span class="text-[11px] text-ink-faint">10:42</span></div>
+    <div class="p-2">
+      ${[['方案', '入門版', '專業版'], ['席次', '5', '12'], ['聯絡人', '陳先生', '陳先生'], ['續約日', '2026/12/01', '2027/12/01']].map(([k, a, b]) => `<div class="grid grid-cols-[72px_1fr_16px_1fr] items-center gap-2 px-2 h-10"><span class="text-ink-faint">${k}</span>${a === b ? `<span class="col-span-3 text-ink-faint">${a}（未變更）</span>` : `<span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-700 dark:text-rose-300 line-through truncate">${a}</span><i class="fa-solid fa-arrow-right text-[10px] text-ink-faint"></i><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-medium truncate">${b}</span>`}</div>`).join('')}
+    </div>
+  </div>`,
+      },
+      {
+        name: '排程任務表',
+        en: 'Scheduled Jobs Table',
+        tags: ['排程', '開發者'],
+        wide: true,
+        spec: [
+          '排程任務清單：欄位為任務名稱、Cron 表示式（等寬字膠囊）與其白話說明、上次執行結果、下次執行時間與啟用開關。',
+          '上次執行成功顯示 emerald fa-circle-check 與耗時，失敗顯示 rose fa-circle-xmark 與「查看日誌」連結。',
+          '停用的任務整列文字變淡。',
+        ],
+        html: `<div class="w-full max-w-3xl rounded-2xl border border-line bg-surface shadow-sm overflow-x-auto text-[13px]">
+    <table class="w-full min-w-[620px]">
+      <thead class="border-b border-line"><tr class="text-xs text-ink-faint">${['任務', '排程', '上次執行', '下次執行', '啟用'].map((h, i) => `<th class="px-4 h-10 font-medium ${i === 4 ? 'text-center' : 'text-left'}">${h}</th>`).join('')}</tr></thead>
+      <tbody class="divide-y divide-line">
+        ${[['每日備份', '0 3 * * *', '每天 03:00', true, '18s', '今天 03:00', true], ['寄送週報', '0 9 * * 1', '每週一 09:00', false, '', '11/10 09:00', true], ['清除暫存檔', '*/30 * * * *', '每 30 分鐘', true, '2s', '—', false]].map(([n, c, d, ok, t, nx, on]) => `<tr class="${on ? '' : 'opacity-50'}"><td class="px-4 h-14 font-medium text-ink">${n}</td><td class="px-4"><code class="px-1.5 py-0.5 rounded bg-subtle font-mono text-[11px] text-ink">${c}</code><p class="mt-0.5 text-[11px] text-ink-faint">${d}</p></td><td class="px-4">${ok ? `<span class="text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-circle-check mr-1"></i>成功</span> <span class="text-ink-faint text-[11px]">${t}</span>` : '<span class="text-rose-600 dark:text-rose-400"><i class="fa-solid fa-circle-xmark mr-1"></i>失敗</span> <a href="#" onclick="return false" class="text-[11px] text-brand-600 dark:text-brand-400 hover:underline">查看日誌</a>'}</td><td class="px-4 text-ink-soft">${nx}</td><td class="px-4 text-center"><label class="relative inline-flex cursor-pointer"><input type="checkbox" ${on ? 'checked' : ''} onchange="this.closest('tr').classList.toggle('opacity-50',!this.checked)" class="peer sr-only" aria-label="啟用 ${n}"><span class="w-9 h-5 rounded-full bg-line peer-checked:bg-emerald-500 transition-colors"></span><span class="absolute left-0.5 top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label></td></tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`,
+      },
+      {
+        name: '訂單進度表格',
+        en: 'Order Status Table',
+        tags: ['電商', '進度'],
+        wide: true,
+        spec: [
+          '訂單列表中的狀態欄以四段迷你進度表示（已付款、備貨中、配送中、已送達），已完成段為主色、目前段帶脈衝、未來段為灰色，旁邊附目前狀態文字。',
+          '其他欄位為訂單編號、客戶、金額與日期，金額靠右等寬數字。',
+          '已送達的訂單整段為 emerald。',
+        ],
+        html: `<div class="w-full max-w-3xl rounded-2xl border border-line bg-surface shadow-sm overflow-x-auto text-[13px]">
+    <table class="w-full min-w-[600px]">
+      <thead class="border-b border-line"><tr class="text-xs text-ink-faint"><th class="px-4 h-10 text-left font-medium">訂單</th><th class="px-4 text-left font-medium">客戶</th><th class="px-4 text-left font-medium">狀態</th><th class="px-4 text-right font-medium">金額</th></tr></thead>
+      <tbody class="divide-y divide-line">
+        ${[['#AT-20501', '陳怡君', 2, '備貨中', 3480], ['#AT-20498', '張家豪', 3, '配送中', 12900], ['#AT-20490', '李思穎', 4, '已送達', 860]].map(([id, c, s, t, a]) => `<tr><td class="px-4 h-12 font-mono text-xs text-ink">${id}</td><td class="px-4 text-ink">${c}</td><td class="px-4"><div class="flex items-center gap-2.5"><div class="flex gap-1">${[1, 2, 3, 4].map((k) => `<span class="relative w-6 h-1.5 rounded-full ${s === 4 ? 'bg-emerald-500' : k < s ? 'bg-brand-600' : k === s ? 'bg-brand-600' : 'bg-line'}">${k === s && s < 4 ? '<span class="absolute inset-0 rounded-full bg-brand-500 animate-ping opacity-60"></span>' : ''}</span>`).join('')}</div><span class="text-xs ${s === 4 ? 'text-emerald-600 dark:text-emerald-400' : 'text-ink-soft'}">${t}</span></div></td><td class="px-4 text-right font-medium text-ink tabular-nums">$${a.toLocaleString()}</td></tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`,
+      },
     ],
   });
 })();
