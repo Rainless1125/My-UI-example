@@ -335,18 +335,146 @@
         const out = g.querySelector('[data-out]');
         if (out) out.textContent = n;
       },
+      /*
+       * 多選下拉（類似 bootstrap-select）
+       * 容器 [data-ms]：data-placeholder 提示文字、data-format="list|chips"、data-count-after 超過幾項改顯示「已選 N 項」、
+       *               data-max 最多可選數量、data-apply 需按「套用」才更新顯示、data-chip 標籤樣式
+       * 子元素：[data-ms-trigger] 觸發器、[data-menu] 下拉面板、[data-ms-search] 搜尋框、[data-ms-group] 群組、
+       *        [data-ms-opt] 選項（內含 checkbox 與 [data-ms-label]）、[data-ms-display] 顯示區、
+       *        [data-ms-count] 已選數量、[data-ms-badge] 數量徽章、[data-ms-empty] 無結果提示、[data-ms-limit] 上限提示
+       */
+      ms(el) {
+        return el.closest('[data-ms]');
+      },
+      msToggle(trigger) {
+        UIK.menu(trigger);
+        const g = UIK.ms(trigger);
+        const panel = g.querySelector('[data-menu]');
+        const search = g.querySelector('[data-ms-search]');
+        if (search && !panel.classList.contains('hidden')) search.focus({ preventScroll: true });
+      },
+      msKey(e, trigger) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          UIK.msToggle(trigger);
+        }
+      },
+      msFilter(input) {
+        const g = UIK.ms(input);
+        const q = input.value.trim().toLowerCase();
+        let hits = 0;
+        g.querySelectorAll('[data-ms-opt]').forEach((o) => {
+          const hit = !q || o.textContent.toLowerCase().includes(q);
+          o.classList.toggle('hidden', !hit);
+          if (hit) hits++;
+        });
+        g.querySelectorAll('[data-ms-group]').forEach((gr) => gr.classList.toggle('hidden', !gr.querySelector('[data-ms-opt]:not(.hidden)')));
+        const empty = g.querySelector('[data-ms-empty]');
+        if (empty) empty.classList.toggle('hidden', hits > 0);
+      },
+      msAll(btn, on) {
+        const g = UIK.ms(btn);
+        const max = +g.dataset.max || Infinity;
+        let n = g.querySelectorAll('[data-ms-opt] input:checked').length;
+        g.querySelectorAll(on ? '[data-ms-opt]:not(.hidden) input' : '[data-ms-opt] input').forEach((i) => {
+          if (!on) i.checked = false;
+          else if (!i.checked && n < max) {
+            i.checked = true;
+            n++;
+          }
+        });
+        UIK.msSync(g);
+      },
+      msSync(el) {
+        const g = el.matches && el.matches('[data-ms]') ? el : UIK.ms(el);
+        const boxes = [...g.querySelectorAll('[data-ms-opt] input')];
+        const n = boxes.filter((i) => i.checked).length;
+        const max = +g.dataset.max || 0;
+        if (max) {
+          boxes.forEach((i) => {
+            i.disabled = !i.checked && n >= max;
+            i.closest('[data-ms-opt]').classList.toggle('opacity-40', i.disabled);
+          });
+          const lim = g.querySelector('[data-ms-limit]');
+          if (lim) lim.classList.toggle('text-amber-600', n >= max);
+        }
+        g.querySelectorAll('[data-ms-count]').forEach((c) => (c.textContent = n));
+        if (!g.hasAttribute('data-apply')) UIK.msRender(g);
+      },
+      msRender(g) {
+        const sel = [...g.querySelectorAll('[data-ms-opt] input:checked')];
+        const labels = sel.map((i) => i.closest('[data-ms-opt]').querySelector('[data-ms-label]').textContent.trim());
+        const d = g.querySelector('[data-ms-display]');
+        const ph = g.dataset.placeholder || '請選擇';
+        if (d) {
+          if (g.dataset.format === 'chips') {
+            d.innerHTML = labels.length
+              ? sel.map((i, k) => `<span class="${g.dataset.chip || ''}">${esc(labels[k])}<button type="button" aria-label="移除 ${esc(labels[k])}" data-ms-remove="${esc(i.value)}" onclick="UIK.msRemove(event,this)" class="w-4 h-4 rounded grid place-items-center opacity-60 hover:opacity-100"><i class="fa-solid fa-xmark text-[9px]"></i></button></span>`).join('')
+              : `<span class="px-1 text-ink-faint">${esc(ph)}</span>`;
+          } else {
+            const after = +g.dataset.countAfter || 2;
+            d.textContent = !labels.length ? ph : labels.length > after ? `已選 ${labels.length} 項` : labels.join('、');
+            d.classList.toggle('text-ink-faint', !labels.length);
+          }
+        }
+        g.querySelectorAll('[data-ms-badge]').forEach((b) => {
+          b.textContent = labels.length;
+          b.classList.toggle('hidden', !labels.length);
+        });
+        g.querySelectorAll('[data-ms-clear]').forEach((b) => b.classList.toggle('hidden', !labels.length));
+      },
+      msRemove(e, btn) {
+        e.stopPropagation();
+        const g = UIK.ms(btn);
+        const box = [...g.querySelectorAll('[data-ms-opt] input')].find((i) => i.value === btn.dataset.msRemove);
+        if (box) box.checked = false;
+        UIK.msSync(g);
+        UIK.msRender(g);
+      },
+      msClear(e, btn) {
+        e.stopPropagation();
+        UIK.msAll(btn, false);
+        UIK.msRender(UIK.ms(btn));
+      },
+      msApply(btn) {
+        const g = UIK.ms(btn);
+        UIK.msRender(g);
+        const panel = g.querySelector('[data-menu]');
+        panel.classList.add('hidden');
+        const t = g.querySelector('[data-ms-trigger]');
+        if (t) t.setAttribute('aria-expanded', 'false');
+      },
       init(root) {
+        (root || document).querySelectorAll('[data-ms]').forEach((g) => {
+          UIK.msSync(g);
+          UIK.msRender(g);
+        });
         (root || document).querySelectorAll('[data-tri]').forEach((g) => UIK.tri(g.querySelector('[data-tri-item]')));
         (root || document).querySelectorAll('[data-pick]').forEach((g) => UIK.indicator(g));
         (root || document).querySelectorAll('[data-range] input[type=range]').forEach((i) => UIK.range(i));
       },
     };
 
+    const closeMenu = (m) => {
+      m.classList.add('hidden');
+      const t = m.parentElement.querySelector(':scope > [aria-expanded]');
+      if (t) t.setAttribute('aria-expanded', 'false');
+    };
     document.addEventListener('click', (e) => {
       document.querySelectorAll('[data-menu]:not(.hidden):not([data-static])').forEach((m) => {
-        if (!m.parentElement.contains(e.target)) m.classList.add('hidden');
+        if (!m.parentElement.contains(e.target)) closeMenu(m);
       });
     });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const open = [...document.querySelectorAll('[data-ms] [data-menu]:not(.hidden)')];
+      open.forEach((m) => {
+        closeMenu(m);
+        const t = m.parentElement.querySelector(':scope > [data-ms-trigger]');
+        if (t) t.focus({ preventScroll: true });
+      });
+      if (open.length) e.stopPropagation();
+    }, true);
     window.addEventListener('resize', () => UIK.init());
     window.UIK = UIK;
   }

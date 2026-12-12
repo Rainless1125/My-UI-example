@@ -645,5 +645,97 @@
   <div class="flex items-center justify-between px-4 h-9 border-t border-line text-[11px] text-ink-faint"><span>42 字</span><span><i class="fa-solid fa-cloud mr-1"></i>已自動儲存</span></div>
 </div>`,
     },
+    {
+      name: '分組多選下拉選單',
+      en: 'Grouped Multi-select Dropdown',
+      tags: ['多選', 'bootstrap-select'],
+      spec: [
+        '類似 bootstrap-select 的多選下拉：觸發按鈕外觀與一般 select 相同，選 1–2 項時以「、」串接顯示名稱，超過 2 項改為「已選 N 項」，未選時顯示灰色提示文字。',
+        '展開的面板依序為：即時搜尋框（輸入時過濾選項，群組內全部不符合時整個群組隱藏，沒有結果時顯示「找不到符合的項目」）、「全選 / 取消全選」按鈕列（全選只作用於目前搜尋結果）、依群組標題（北部 / 中部 / 南部）分類的選項清單、底部「已選 N / 總數 項」。',
+        '選取的選項文字轉為主色並在右側顯示 fa-check；清單最高 208px 可捲動。點擊外部或按 Esc 關閉面板，觸發器使用 aria-haspopup="listbox" 與 aria-expanded，面板為 role="listbox" aria-multiselectable="true"。',
+      ],
+      html: `<div data-ms data-placeholder="選擇服務地區" data-count-after="2" class="relative w-80 h-[420px]">
+  <label class="block mb-1.5 text-sm font-medium text-ink">服務地區</label>
+  <div class="relative">
+  <button type="button" data-ms-trigger onclick="UIK.msToggle(this)" aria-haspopup="listbox" aria-expanded="true" class="relative w-full h-10 pl-3 pr-9 rounded-[10px] border border-line bg-surface text-left text-sm shadow-sm focus:outline-none focus-visible:border-brand-500 focus-visible:ring-4 focus-visible:ring-brand-500/15 aria-expanded:border-brand-500 aria-expanded:ring-4 aria-expanded:ring-brand-500/15 transition">
+    <span data-ms-display class="block truncate text-ink">選擇服務地區</span>
+    <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-ink-faint"></i>
+  </button>
+  <div data-menu role="listbox" aria-multiselectable="true" aria-label="服務地區" class="absolute left-0 right-0 top-full mt-1.5 z-20 rounded-xl border border-line bg-surface shadow-lift animate-fade-up">
+    <div class="p-2 border-b border-line">
+      <label class="relative block"><i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint"></i><input data-ms-search type="search" oninput="UIK.msFilter(this)" placeholder="搜尋縣市" aria-label="搜尋縣市" class="w-full h-9 pl-8 pr-3 rounded-lg bg-subtle border border-transparent text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:bg-surface focus:border-line"></label>
+    </div>
+    <div class="grid grid-cols-2 gap-1 p-1.5 border-b border-line text-xs font-medium">
+      <button type="button" onclick="UIK.msAll(this,true)" class="h-7 rounded-md text-ink-soft hover:bg-subtle hover:text-ink"><i class="fa-solid fa-check-double mr-1.5 text-[10px]"></i>全選</button>
+      <button type="button" onclick="UIK.msAll(this,false)" class="h-7 rounded-md text-ink-soft hover:bg-subtle hover:text-ink"><i class="fa-solid fa-xmark mr-1.5 text-[10px]"></i>取消全選</button>
+    </div>
+    <div class="max-h-52 overflow-y-auto p-1.5 thin-scroll">
+${[['北部', [['tpe', '台北市', true], ['ntpc', '新北市', true], ['tyn', '桃園市', false], ['kel', '基隆市', false]]], ['中部', [['txg', '台中市', true], ['chw', '彰化縣', false], ['nto', '南投縣', false]]], ['南部', [['tnn', '台南市', false], ['khh', '高雄市', false]]]].map(([g, opts]) => `      <div data-ms-group role="group" aria-label="${g}">
+        <p class="px-2.5 pt-2 pb-1 text-[11px] font-semibold text-ink-faint">${g}</p>
+${opts.map(([v, n, on]) => `        <label data-ms-opt role="option" class="flex items-center gap-2.5 h-9 px-2.5 rounded-lg cursor-pointer text-sm text-ink hover:bg-subtle has-[:checked]:text-brand-700 dark:has-[:checked]:text-brand-300 has-[:checked]:font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500"><input type="checkbox" value="${v}" ${on ? 'checked' : ''} onchange="UIK.msSync(this)" class="peer sr-only"><span data-ms-label class="flex-1">${n}</span><i class="fa-solid fa-check text-xs text-brand-600 dark:text-brand-400 opacity-0 peer-checked:opacity-100"></i></label>`).join('\n')}
+      </div>`).join('\n')}
+      <p data-ms-empty class="hidden px-3 py-6 text-center text-sm text-ink-faint"><i class="fa-solid fa-magnifying-glass-minus block mb-2 text-base"></i>找不到符合的項目</p>
+    </div>
+    <p class="flex items-center px-3 h-9 border-t border-line text-xs text-ink-faint">已選 <span data-ms-count class="mx-1 font-semibold text-ink tabular-nums">0</span>/ 9 項</p>
+  </div>
+  </div>
+</div>`,
+    },
+    {
+      name: '標籤式多選下拉',
+      en: 'Tag Multi-select Dropdown',
+      tags: ['多選', '標籤'],
+      spec: [
+        '選取的項目以可移除的膠囊標籤顯示在欄位內（點標籤上的 fa-xmark 只移除該項、不會展開面板），內容過多時自動換行；未選時顯示提示文字。',
+        '欄位右側為「清除全部」fa-circle-xmark（有選取時才出現）與 fa-chevron-down；整個欄位可點擊或按 Enter / 空白鍵展開，使用 role="combobox"。',
+        '面板頂部為搜尋框，選項左側為自訂方形核取方塊（勾選時主色實心加白色 fa-check）與分類色點，右側灰字顯示該技能的人數；底部顯示「已選 N 項」。',
+      ],
+      html: `<div data-ms data-format="chips" data-placeholder="選擇技能標籤" data-chip="inline-flex items-center gap-1 h-6 pl-2 pr-0.5 rounded-md bg-brand-500/10 text-brand-700 dark:text-brand-300 text-xs font-medium" class="relative w-[340px] max-w-full h-[400px]">
+  <label class="block mb-1.5 text-sm font-medium text-ink">技能標籤</label>
+  <div class="relative">
+  <div data-ms-trigger role="combobox" tabindex="0" aria-haspopup="listbox" aria-expanded="true" onclick="UIK.msToggle(this)" onkeydown="UIK.msKey(event,this)" class="relative flex items-center min-h-10 py-1.5 pl-1.5 pr-14 rounded-[10px] border border-line bg-surface shadow-sm cursor-pointer focus:outline-none focus-visible:border-brand-500 focus-visible:ring-4 focus-visible:ring-brand-500/15 aria-expanded:border-brand-500 aria-expanded:ring-4 aria-expanded:ring-brand-500/15 transition">
+    <div data-ms-display class="flex flex-wrap gap-1 text-sm"></div>
+    <button type="button" data-ms-clear onclick="UIK.msClear(event,this)" aria-label="清除全部" class="absolute right-8 top-1/2 -translate-y-1/2 w-5 h-5 grid place-items-center text-ink-faint hover:text-ink"><i class="fa-solid fa-circle-xmark text-xs"></i></button>
+    <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-ink-faint"></i>
+  </div>
+  <div data-menu role="listbox" aria-multiselectable="true" aria-label="技能標籤" class="absolute left-0 right-0 top-full mt-1.5 z-20 rounded-xl border border-line bg-surface shadow-lift animate-fade-up">
+    <div class="p-2 border-b border-line"><label class="relative block"><i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint"></i><input data-ms-search type="search" oninput="UIK.msFilter(this)" placeholder="搜尋技能" aria-label="搜尋技能" class="w-full h-9 pl-8 pr-3 rounded-lg bg-subtle border border-transparent text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:bg-surface focus:border-line"></label></div>
+    <div class="max-h-52 overflow-y-auto p-1.5 thin-scroll">
+${[['figma', 'Figma', 'bg-violet-500', 128, true], ['react', 'React', 'bg-sky-500', 342, true], ['vue', 'Vue', 'bg-emerald-500', 96, false], ['ts', 'TypeScript', 'bg-blue-600', 271, true], ['node', 'Node.js', 'bg-lime-600', 188, false], ['py', 'Python', 'bg-amber-500', 205, false], ['sql', 'SQL', 'bg-rose-500', 164, false]].map(([v, n, c, cnt, on]) => `      <label data-ms-opt role="option" class="flex items-center gap-2.5 h-9 px-2.5 rounded-lg cursor-pointer text-sm text-ink hover:bg-subtle has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500"><span class="relative grid place-items-center"><input type="checkbox" value="${v}" ${on ? 'checked' : ''} onchange="UIK.msSync(this)" class="peer appearance-none w-4 h-4 rounded-[4px] border-[1.5px] border-line bg-surface checked:bg-brand-600 checked:border-brand-600 transition focus:outline-none"><i class="fa-solid fa-check absolute text-[9px] text-white scale-0 peer-checked:scale-100 transition-transform pointer-events-none"></i></span><span class="w-2 h-2 rounded-full ${c}"></span><span data-ms-label class="flex-1">${n}</span><span class="text-[11px] text-ink-faint tabular-nums">${cnt}</span></label>`).join('\n')}
+      <p data-ms-empty class="hidden px-3 py-6 text-center text-sm text-ink-faint">找不到符合的技能</p>
+    </div>
+    <p class="flex items-center justify-between px-3 h-9 border-t border-line text-xs text-ink-faint"><span>已選 <span data-ms-count class="font-semibold text-ink tabular-nums">0</span> 項</span><button type="button" onclick="UIK.msAll(this,false);UIK.msRender(UIK.ms(this))" class="hover:text-ink">清除</button></p>
+  </div>
+  </div>
+</div>`,
+    },
+    {
+      name: '可套用的篩選多選',
+      en: 'Multi-select with Apply & Limit',
+      tags: ['多選', '篩選', '上限'],
+      spec: [
+        '工具列上的篩選按鈕：fa-user-group 圖示、文字「負責人」與數量徽章（有套用時才顯示），點擊展開面板。',
+        '面板內每個選項為頭像、姓名與職稱，勾選框在右側；最多只能選 3 位，達到上限時其餘選項變淡且不可勾選，上方的「最多可選 3 位」提示轉為 amber 色。',
+        '在面板中勾選屬於草稿狀態，按下底部「套用」後才更新按鈕上的徽章並關閉面板；左下角「清除」會取消所有勾選，並顯示「已選 N / 3」。',
+      ],
+      html: `<div data-ms data-apply data-max="3" class="relative w-[340px] max-w-full h-[420px]">
+  <button type="button" data-ms-trigger onclick="UIK.msToggle(this)" aria-haspopup="listbox" aria-expanded="true" class="inline-flex items-center gap-2 h-9 pl-3 pr-2.5 rounded-lg border border-dashed border-line bg-surface text-[13px] font-medium text-ink-soft hover:text-ink hover:bg-subtle aria-expanded:border-solid aria-expanded:border-brand-500 aria-expanded:text-ink transition">
+    <i class="fa-solid fa-user-group text-xs"></i>負責人<span data-ms-badge class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-brand-600 text-white text-[10px] font-semibold grid place-items-center tabular-nums">0</span><i class="fa-solid fa-chevron-down text-[9px] text-ink-faint"></i>
+  </button>
+  <div data-menu role="listbox" aria-multiselectable="true" aria-label="負責人" class="absolute left-0 top-11 z-20 w-[300px] rounded-xl border border-line bg-surface shadow-lift animate-fade-up">
+    <div class="p-2 border-b border-line"><label class="relative block"><i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint"></i><input data-ms-search type="search" oninput="UIK.msFilter(this)" placeholder="搜尋成員" aria-label="搜尋成員" class="w-full h-9 pl-8 pr-3 rounded-lg bg-subtle border border-transparent text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:bg-surface focus:border-line"></label></div>
+    <p data-ms-limit class="px-3 pt-2 text-[11px] text-ink-faint transition-colors"><i class="fa-solid fa-circle-info mr-1"></i>最多可選 3 位</p>
+    <div class="max-h-56 overflow-y-auto p-1.5 thin-scroll">
+${[['wang', '王雅琪', '產品經理', 'bg-sky-500', true], ['chen', '陳俊宏', '前端工程師', 'bg-amber-500', true], ['lin', '林佳穎', '設計師', 'bg-pink-500', false], ['huang', '黃志偉', '後端工程師', 'bg-emerald-500', false], ['hsu', '許承恩', '技術長', 'bg-violet-500', false], ['tsai', '蔡宜庭', '設計總監', 'bg-rose-500', false]].map(([v, n, r, c, on]) => `      <label data-ms-opt role="option" class="flex items-center gap-3 h-12 px-2.5 rounded-lg cursor-pointer hover:bg-subtle has-[:checked]:bg-brand-500/[.06] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 transition"><span class="w-8 h-8 shrink-0 rounded-full ${c} text-white grid place-items-center text-xs font-semibold">${n[0]}</span><span class="flex-1 min-w-0"><span data-ms-label class="block text-sm text-ink">${n}</span><span class="block text-[11px] text-ink-faint">${r}</span></span><input type="checkbox" value="${v}" ${on ? 'checked' : ''} onchange="UIK.msSync(this)" class="w-4 h-4 accent-brand-600 disabled:cursor-not-allowed"></label>`).join('\n')}
+      <p data-ms-empty class="hidden px-3 py-6 text-center text-sm text-ink-faint">找不到符合的成員</p>
+    </div>
+    <div class="flex items-center gap-2 px-3 h-12 border-t border-line">
+      <button type="button" onclick="UIK.msAll(this,false)" class="text-xs font-medium text-ink-soft hover:text-ink">清除</button>
+      <span class="text-xs text-ink-faint">已選 <span data-ms-count class="font-semibold text-ink tabular-nums">0</span> / 3</span>
+      <button type="button" onclick="UIK.msApply(this)" class="ml-auto h-8 px-4 rounded-lg bg-ink text-canvas text-xs font-medium hover:opacity-85">套用</button>
+    </div>
+  </div>
+</div>`,
+    },
   ],
 });
