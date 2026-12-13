@@ -269,6 +269,249 @@ ${[['顯示名稱', 'text', '林雨晴', 'required'], ['電子郵件', 'email', 
   </div>`).join('\n')}
 </div>`,
       },
+      {
+        name: '日期時間選擇器（月曆）',
+        en: 'Date & Time Picker (24h)',
+        tags: ['日期時間', '24 小時制'],
+        spec: [
+          '外觀像輸入框的觸發按鈕，顯示「2026/12/18（五）14:30」格式（24 小時制），右側有清除按鈕；點擊展開浮層，左邊是月曆，右邊是「時」（00–23）與「分」（每 5 分鐘一格）兩個可捲動欄位，開啟時自動捲到目前選取的時、分。',
+          '在浮層中的選擇是草稿，底部即時預覽組合結果，按「確定」才套用、按「取消」或 Esc 放棄；「現在」按鈕會跳到下一個 5 分鐘整點。',
+          '不能選擇過去的時間：過去的日期停用，選到今天時早於現在的時、分也會停用；若切換日期後時間變成過去，會自動調整到最近可選的時間。觸發按鈕使用 aria-haspopup="dialog"，關閉後焦點回到觸發按鈕。',
+        ],
+        html: `<div data-dt data-no-past data-step="5" data-placeholder="選擇日期與時間" class="w-[340px] max-w-full h-[460px]">
+  <p class="mb-1.5 text-sm font-medium text-ink">會議開始時間</p>
+  <div class="relative">
+    <button type="button" data-dt-trigger onclick="UIK.dtOpen(this)" aria-haspopup="dialog" aria-expanded="false" class="w-full h-10 pl-9 pr-10 rounded-[10px] border border-line bg-surface text-left text-sm tabular-nums shadow-sm focus:outline-none focus-visible:border-brand-500 focus-visible:ring-4 focus-visible:ring-brand-500/15 aria-expanded:border-brand-500 aria-expanded:ring-4 aria-expanded:ring-brand-500/15 transition"><i class="fa-regular fa-clock absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint"></i><span data-dt-display class="text-ink-faint">選擇日期與時間</span></button>
+    <button type="button" data-dt-clear onclick="UIK.dtClear(this)" aria-label="清除日期時間" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 grid place-items-center text-ink-faint hover:text-ink"><i class="fa-solid fa-circle-xmark text-xs"></i></button>
+    <input type="hidden" name="start_at">
+    <div data-menu role="dialog" aria-label="選擇日期與時間" class="hidden absolute left-0 top-full mt-1.5 z-20 w-[340px] max-w-[calc(100vw-48px)] rounded-2xl border border-line bg-surface shadow-lift animate-fade-up">
+      <div class="flex">
+        <div class="flex-1 p-3">
+          <div class="flex items-center justify-between mb-1.5"><button type="button" data-dt-prev onclick="UIK.dtNav(this,-1)" aria-label="上一個月" class="w-7 h-7 rounded-lg grid place-items-center text-ink-soft hover:bg-subtle disabled:opacity-30 disabled:pointer-events-none"><i class="fa-solid fa-chevron-left text-[10px]"></i></button><span data-dt-title class="text-[13px] font-semibold text-ink" aria-live="polite"></span><button type="button" onclick="UIK.dtNav(this,1)" aria-label="下一個月" class="w-7 h-7 rounded-lg grid place-items-center text-ink-soft hover:bg-subtle"><i class="fa-solid fa-chevron-right text-[10px]"></i></button></div>
+          <div class="grid grid-cols-7 text-center text-[10px] text-ink-faint">${'日一二三四五六'.split('').map((d) => `<span class="h-6 leading-6">${d}</span>`).join('')}</div>
+          <div data-dt-grid class="grid grid-cols-7 gap-y-0.5"></div>
+        </div>
+        <div class="w-[104px] border-l border-line flex flex-col">
+          <div class="grid grid-cols-2 text-center text-[10px] font-semibold text-ink-faint border-b border-line"><span class="h-8 leading-8">時</span><span class="h-8 leading-8">分</span></div>
+          <div class="grid grid-cols-2 flex-1 min-h-0">
+            <div data-dt-hours role="listbox" aria-label="時" class="h-[232px] overflow-y-auto p-1 thin-scroll"></div>
+            <div data-dt-mins role="listbox" aria-label="分" class="h-[232px] overflow-y-auto p-1 border-l border-line thin-scroll"></div>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 px-3 h-12 border-t border-line">
+        <button type="button" onclick="UIK.dtNow(this)" class="h-7 px-2.5 rounded-md bg-subtle text-xs font-medium text-ink-soft hover:text-ink">現在</button>
+        <span data-dt-preview class="flex-1 text-xs font-medium text-ink tabular-nums truncate" aria-live="polite"></span>
+        <button type="button" onclick="UIK.dtClose(this.closest('[data-dt]'))" class="h-8 px-3 rounded-lg text-xs font-medium text-ink-soft hover:bg-subtle">取消</button>
+        <button type="button" onclick="UIK.dtApply(this)" class="h-8 px-3.5 rounded-lg bg-ink text-canvas text-xs font-medium">確定</button>
+      </div>
+    </div>
+  </div>
+</div>`,
+      },
+      {
+        name: '分段式日期時間輸入',
+        en: 'Segmented Date-time Input',
+        tags: ['日期時間', '鍵盤輸入'],
+        spec: [
+          '適合大量鍵盤輸入的欄位：一個外框內分成「年 / 月 / 日」與「時 : 分」五個小輸入格（24 小時制），只接受數字，填滿一格自動跳到下一格；輸入「3」這種不可能再接一位數的月份會自動補成「03」並跳格（日 4–9、時 3–9、分 6–9 同理）。',
+          '鍵盤：上下方向鍵增減目前格的數值並循環（日依該月天數決定上限，切換年月時會自動修正日）、左右方向鍵在格子之間移動、格子為空時按 Backspace 回到上一格；失焦時自動補 0 並限制在合法範圍。',
+          '五格都填完後，下方顯示完整日期、星期與相對時間（例如「2026 年 12 月 18 日 星期五 14:30 · 5 天後」），不存在的日期（例如 2 月 30 日）顯示錯誤；另有「今天 09:00、明天 14:00、下週一 10:00」快捷按鈕與清除按鈕。',
+        ],
+        html: `<div data-seg class="group w-[360px] max-w-full">
+  <p class="mb-1.5 text-sm font-medium text-ink">截止時間</p>
+  <div class="flex items-center gap-1 h-11 pl-3 pr-1.5 rounded-[10px] border border-line bg-surface shadow-sm focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/15 group-data-[state=err]:border-rose-500 group-data-[state=err]:focus-within:ring-rose-500/15 transition font-mono tabular-nums text-sm">
+    <i class="fa-regular fa-calendar text-ink-faint mr-1.5"></i>
+    ${[['y', 'YYYY', '年', 'w-11'], ['M', 'MM', '月', 'w-7'], ['d', 'DD', '日', 'w-7']].map(([p, ph, l, w], i) => `${i ? '<span class="text-ink-faint">/</span>' : ''}<input data-seg-part="${p}" inputmode="numeric" placeholder="${ph}" aria-label="${l}" oninput="UIK.segInput(this)" onkeydown="UIK.segKey(event,this)" onblur="UIK.segBlur(this)" onfocus="this.select()" class="${w} h-7 rounded text-center bg-transparent text-ink placeholder:text-ink-faint/70 focus:outline-none focus:bg-brand-500/10">`).join('')}
+    <i class="fa-regular fa-clock text-ink-faint ml-2.5 mr-1.5"></i>
+    ${[['h', 'HH', '時'], ['m', 'mm', '分']].map(([p, ph, l], i) => `${i ? '<span class="text-ink-faint">:</span>' : ''}<input data-seg-part="${p}" inputmode="numeric" placeholder="${ph}" aria-label="${l}（24 小時制）" oninput="UIK.segInput(this)" onkeydown="UIK.segKey(event,this)" onblur="UIK.segBlur(this)" onfocus="this.select()" class="w-7 h-7 rounded text-center bg-transparent text-ink placeholder:text-ink-faint/70 focus:outline-none focus:bg-brand-500/10">`).join('')}
+    <button type="button" onclick="UIK.segClear(this)" aria-label="清除" class="ml-auto w-7 h-7 rounded-md grid place-items-center text-ink-faint hover:text-ink hover:bg-subtle"><i class="fa-solid fa-xmark text-xs"></i></button>
+  </div>
+  <input type="hidden" name="due_at">
+  <p data-seg-out aria-live="polite" class="mt-1.5 min-h-[18px] text-xs text-ink-faint group-data-[state=ok]:text-emerald-600 dark:group-data-[state=ok]:text-emerald-400 group-data-[state=err]:text-rose-600 dark:group-data-[state=err]:text-rose-400"></p>
+  <div class="mt-2 flex flex-wrap gap-1.5 text-xs font-medium">${[[0, '09:00', '今天 09:00'], [1, '14:00', '明天 14:00']].map(([o, t, l]) => `<button type="button" onclick="UIK.segSet(this,${o},'${t}')" class="h-7 px-2.5 rounded-full bg-subtle text-ink-soft hover:text-ink">${l}</button>`).join('')}<button type="button" onclick="UIK.segSet(this,((8-new Date().getDay())%7)||7,'10:00')" class="h-7 px-2.5 rounded-full bg-subtle text-ink-soft hover:text-ink">下週一 10:00</button></div>
+  <p class="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-ink-faint">${kbd('<i class="fa-solid fa-arrow-up text-[8px]"></i>')}${kbd('<i class="fa-solid fa-arrow-down text-[8px]"></i>')}調整數值 ${kbd('<i class="fa-solid fa-arrow-left text-[8px]"></i>')}${kbd('<i class="fa-solid fa-arrow-right text-[8px]"></i>')}切換欄位</p>
+</div>`,
+      },
+      {
+        name: '封面圖上傳（可貼上）',
+        en: 'Paste-to-upload Cover Image',
+        tags: ['圖片上傳', 'Ctrl+V'],
+        spec: [
+          '單張封面圖上傳區：可點擊選擇、拖放，或直接按 Ctrl+V（Mac 為 Cmd+V）貼上剪貼簿中的截圖或複製的圖片；滑鼠移到區塊上或用 Tab 聚焦區塊後貼上都會生效，聚焦時外框出現主色光暈與「按 Ctrl+V 貼上」提示。',
+          '上傳後顯示 16:9 預覽圖（object-cover），下方顯示檔名、實際像素尺寸與檔案大小（例如「1920 × 1080 px · 245.3 KB」），右上角有「更換」與「移除」按鈕；建議尺寸文字在空狀態時顯示。',
+          '只接受 PNG、JPG、GIF、WebP 且不超過 5 MB，不符合時顯示紅色錯誤訊息（3.5 秒後自動消失）；剪貼簿裡沒有圖片時提示「請先複製或截圖」。使用 URL.createObjectURL 預覽並在更換或移除時釋放。',
+        ],
+        html: `<div data-paste data-max-mb="5" tabindex="0" aria-label="封面圖片上傳區，可按 Ctrl+V 貼上圖片" class="group w-[400px] max-w-full rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20">
+  <p class="mb-1.5 text-sm font-medium text-ink">專案封面</p>
+  <label ondragover="UIK.imgDrag(event,this,true)" ondragenter="UIK.imgDrag(event,this,true)" ondragleave="UIK.imgDrag(event,this,false)" ondrop="UIK.imgDrop(event,this)" class="group-data-[has]:hidden flex flex-col items-center justify-center gap-2 aspect-video rounded-2xl border-2 border-dashed border-line bg-surface text-center cursor-pointer hover:border-brand-400 group-focus:border-brand-500 data-[drag]:border-brand-500 data-[drag]:bg-brand-500/[.06] transition">
+    <span class="w-11 h-11 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400 grid place-items-center text-lg"><i class="fa-regular fa-image"></i></span>
+    <span class="text-sm text-ink"><span class="font-semibold text-brand-600 dark:text-brand-400">點擊上傳</span>、拖曳圖片，或直接貼上</span>
+    <span class="flex items-center gap-1 text-xs text-ink-faint">${kbd('Ctrl')}+${kbd('V')}<span class="ml-1">貼上截圖 · 建議 1920 × 1080 · 5 MB 內</span></span>
+    <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onchange="UIK.imgPick(this)" class="sr-only">
+  </label>
+  <div class="hidden group-data-[has]:block">
+    <div class="relative aspect-video rounded-2xl overflow-hidden border border-line bg-subtle">
+      <img data-img-preview alt="" class="w-full h-full object-cover">
+      <div class="absolute right-2 top-2 flex gap-1.5">
+        <label class="h-8 px-3 rounded-lg bg-white/90 text-zinc-900 text-xs font-medium grid place-items-center cursor-pointer shadow-sm hover:bg-white"><span><i class="fa-solid fa-arrows-rotate mr-1"></i>更換</span><input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onchange="UIK.imgPick(this)" class="sr-only"></label>
+        <button type="button" onclick="UIK.imgRemove(this)" aria-label="移除圖片" class="w-8 h-8 rounded-lg bg-white/90 text-rose-600 grid place-items-center shadow-sm hover:bg-white"><i class="fa-solid fa-trash-can text-xs"></i></button>
+      </div>
+    </div>
+    <p class="mt-2 flex items-center gap-2 text-xs"><i class="fa-solid fa-circle-check text-emerald-500"></i><span data-img-name class="font-medium text-ink truncate"></span><span data-img-meta class="ml-auto shrink-0 text-ink-faint tabular-nums"></span></p>
+  </div>
+  <p data-img-err role="alert" class="hidden mt-2 text-xs text-rose-600 dark:text-rose-400"></p>
+  <p class="mt-2 text-[11px] text-ink-faint group-focus:text-brand-600 dark:group-focus:text-brand-400"><i class="fa-solid fa-keyboard mr-1"></i>滑鼠移到此區或按 Tab 選取後，即可按 Ctrl+V 貼上</p>
+</div>`,
+      },
+      {
+        name: '多圖貼上縮圖牆',
+        en: 'Multi-image Paste Gallery',
+        tags: ['圖片上傳', '多張'],
+        spec: [
+          '可一次貼上、拖放或選擇多張圖片的縮圖網格（每列 4 張、正方形縮圖），最後一格為虛線「+ 新增」格，數量達上限（6 張）時隱藏；超過上限的圖片會被略過並提示略過張數。',
+          '第一張自動標示「封面」徽章；滑鼠移到縮圖上（或鍵盤聚焦到縮圖內的按鈕）時，底部漸層浮出「設為封面」與刪除按鈕，設為封面會把該張移到第一格。',
+          '標題列顯示「N / 6 張」，空狀態時顯示說明與 Ctrl+V 快捷鍵提示；同樣只接受圖片格式與 5 MB 以內的檔案，錯誤訊息以 role="alert" 宣告。',
+        ],
+        html: `<div data-paste data-multi data-max="6" data-max-mb="5" tabindex="0" aria-label="商品圖片，可按 Ctrl+V 貼上多張圖片" class="group w-[400px] max-w-full p-4 rounded-2xl border border-line bg-surface shadow-sm focus:outline-none focus-visible:border-brand-500 focus-visible:ring-4 focus-visible:ring-brand-500/15">
+  <div class="flex items-center justify-between"><p class="text-sm font-semibold text-ink">商品圖片</p><span class="text-xs text-ink-faint"><span data-imgs-count class="font-semibold text-ink tabular-nums">0</span> / 6 張</span></div>
+  <div data-imgs-grid ondragover="UIK.imgDrag(event,this,true)" ondragenter="UIK.imgDrag(event,this,true)" ondragleave="UIK.imgDrag(event,this,false)" ondrop="UIK.imgDrop(event,this)" class="mt-3 grid grid-cols-4 gap-2 rounded-xl data-[drag]:ring-2 data-[drag]:ring-brand-500 data-[drag]:ring-offset-4 data-[drag]:ring-offset-surface transition">
+    <label data-imgs-add class="aspect-square rounded-xl border-2 border-dashed border-line grid place-items-center text-center cursor-pointer text-ink-faint hover:border-brand-400 hover:text-brand-600 transition group-data-[has]:col-span-1 col-span-4 group-data-[has]:aspect-square aspect-auto py-6 group-data-[has]:py-0"><span><i class="fa-solid fa-plus text-base"></i><span class="block mt-1 text-[11px] group-data-[has]:hidden">點擊、拖放或按 Ctrl+V 貼上圖片</span><span class="hidden group-data-[has]:block mt-0.5 text-[10px]">新增</span></span><input type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp" onchange="UIK.imgPick(this)" class="sr-only"></label>
+  </div>
+  <p data-img-err role="alert" class="hidden mt-2 text-xs text-rose-600 dark:text-rose-400"></p>
+  <p class="mt-3 flex items-center gap-1 text-[11px] text-ink-faint">${kbd('Ctrl')}+${kbd('V')}<span class="ml-1">可一次貼上多張 · 第一張為封面</span></p>
+</div>`,
+      },
+      {
+        name: '專案完成度編輯卡',
+        en: 'Project Progress Editor',
+        tags: ['進度', '完成率'],
+        spec: [
+          '專案卡片左側為 SVG 圓環顯示完成百分比（中央大字數字），右側為專案名稱、狀態徽章與最後更新時間；顏色依進度自動切換：0–29% rose「起步中」、30–69% amber「進行中」、70–99% 主色「即將完成」、100% emerald「已完成」，圓環、滑桿填色與徽章同步變色。',
+          '下方提供三種調整方式並互相同步：可拖曳的滑桿（原生 range，鍵盤方向鍵也能調整）、數字輸入框（超出 0–100 自動修正）與 −5 / +5 步進按鈕，以及 0、25、50、75、100% 快捷按鈕（目前值對應的快捷鍵呈選取狀態）。',
+          '有變更時才啟用「儲存」與「取消變更」按鈕，取消會還原到上次儲存的值；儲存後更新「今天 HH:mm 由你更新」並短暫顯示「已儲存」。',
+        ],
+        html: `<div data-pg data-value="62" class="group w-[420px] max-w-full p-5 rounded-2xl border border-line bg-surface shadow-sm" style="--pc:#f59e0b;--p:62%">
+  <div class="flex items-center gap-5">
+    <div class="relative w-24 h-24 shrink-0">
+      <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="rgb(var(--subtle))" stroke-width="9"/><circle data-pg-ring cx="50" cy="50" r="42" fill="none" stroke="#f59e0b" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 264" class="transition-all duration-300"/></svg>
+      <span class="absolute inset-0 grid place-items-center"><span class="text-2xl font-bold text-ink tabular-nums"><span data-pg-num>62</span><span class="text-sm text-ink-faint">%</span></span></span>
+    </div>
+    <div class="min-w-0">
+      <p class="font-semibold text-ink">官網改版 2026</p>
+      <span data-pg-status class="mt-1 inline-block px-2 py-0.5 rounded-full text-[11px] font-medium data-[tone=rose]:bg-rose-500/10 data-[tone=rose]:text-rose-700 dark:data-[tone=rose]:text-rose-400 data-[tone=amber]:bg-amber-500/10 data-[tone=amber]:text-amber-700 dark:data-[tone=amber]:text-amber-400 data-[tone=brand]:bg-brand-500/10 data-[tone=brand]:text-brand-700 dark:data-[tone=brand]:text-brand-300 data-[tone=emerald]:bg-emerald-500/10 data-[tone=emerald]:text-emerald-700 dark:data-[tone=emerald]:text-emerald-400">進行中</span>
+      <p class="mt-1.5 text-[11px] text-ink-faint"><i class="fa-regular fa-clock mr-1"></i><span data-pg-updated>3 天前由王雅琪更新</span><span class="hidden group-data-[just-saved]:inline ml-2 text-emerald-600 dark:text-emerald-400 font-medium"><i class="fa-solid fa-circle-check mr-0.5"></i>已儲存</span></p>
+    </div>
+  </div>
+  <label for="pg-range" class="sr-only">完成度</label>
+  <input id="pg-range" data-pg-range type="range" min="0" max="100" value="62" oninput="UIK.pgSet(this.closest('[data-pg]'),this.value,'range')" class="mt-5 w-full h-2 rounded-full appearance-none cursor-pointer bg-[linear-gradient(to_right,var(--pc)_var(--p),rgb(var(--line))_var(--p))] focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-[color:var(--pc)] [&::-webkit-slider-thumb]:shadow-md [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-[3px] [&::-moz-range-thumb]:border-[color:var(--pc)]">
+  <div class="mt-3 flex items-center gap-2">
+    <div class="flex items-center h-9 rounded-lg border border-line bg-surface focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/15">
+      <button type="button" onclick="UIK.pgStep(this,-5)" aria-label="減少 5%" class="w-8 h-full grid place-items-center text-ink-faint hover:text-ink"><i class="fa-solid fa-minus text-[10px]"></i></button>
+      <input data-pg-input type="number" min="0" max="100" value="62" aria-label="完成度百分比" oninput="if(this.value!=='')UIK.pgSet(this.closest('[data-pg]'),this.value,'input')" onblur="UIK.pgSet(this.closest('[data-pg]'),this.value)" class="w-10 bg-transparent text-center text-sm font-semibold text-ink tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"><span class="text-xs text-ink-faint pr-1">%</span>
+      <button type="button" onclick="UIK.pgStep(this,5)" aria-label="增加 5%" class="w-8 h-full grid place-items-center text-ink-faint hover:text-ink"><i class="fa-solid fa-plus text-[10px]"></i></button>
+    </div>
+    <div class="flex gap-1 ml-auto">${[0, 25, 50, 75, 100].map((v) => `<button type="button" data-pg-quick="${v}" onclick="UIK.pgSet(this.closest('[data-pg]'),${v})" class="h-8 px-2 rounded-md text-[11px] font-medium tabular-nums bg-subtle text-ink-soft hover:text-ink aria-pressed:bg-ink aria-pressed:text-canvas">${v}%</button>`).join('')}</div>
+  </div>
+  <div class="mt-4 pt-4 border-t border-line flex justify-end gap-2">
+    <button type="button" data-pg-reset onclick="UIK.pgReset(this)" disabled class="h-9 px-3.5 rounded-[10px] text-sm font-medium text-ink-soft hover:bg-subtle disabled:opacity-40 disabled:pointer-events-none">取消變更</button>
+    <button type="button" data-pg-save onclick="UIK.pgSave(this)" disabled class="h-9 px-4 rounded-[10px] bg-ink text-canvas text-sm font-medium hover:opacity-85 disabled:opacity-40 disabled:pointer-events-none">儲存</button>
+  </div>
+</div>`,
+      },
+      {
+        name: '專案進度行內編輯',
+        en: 'Inline Progress Editing List',
+        tags: ['進度', '行內編輯'],
+        wide: true,
+        spec: [
+          '專案列表的每一列顯示專案名稱、負責人頭像、進度條與百分比；點擊百分比（或其旁邊的 fa-pen）即可在原位編輯：出現數字輸入框（帶 % 單位）與 −10 / +10 按鈕、儲存與取消按鈕，並自動聚焦全選。',
+          '鍵盤：Enter 儲存、Esc 取消、上下方向鍵 ±1、按住 Shift 為 ±10；空白、非數字或超出 0–100 時不儲存並將輸入框標示為錯誤。進度條顏色依數值自動切換（rose / amber / 主色 / emerald），寬度變化帶動畫。',
+          '列表頂部摘要「整體平均完成率」與「已完成 N 個專案」，任一列儲存後即時重新計算；儲存成功的列短暫顯示「已更新」，焦點回到該列的編輯按鈕。',
+        ],
+        html: `<div data-pgi-list class="w-full max-w-2xl rounded-2xl border border-line bg-surface shadow-sm overflow-hidden">
+  <div class="flex flex-wrap items-center gap-4 px-5 py-4 border-b border-line">
+    <div class="flex-1 min-w-[160px]"><p class="text-xs text-ink-faint">整體平均完成率</p><div class="mt-1 flex items-center gap-3"><span data-pgi-avg class="text-2xl font-bold text-ink tabular-nums">0%</span><div class="flex-1 h-1.5 rounded-full bg-subtle overflow-hidden"><div data-pgi-avgbar class="h-full rounded-full bg-brand-600 transition-all duration-500" style="width:0%"></div></div></div></div>
+    <p class="text-xs text-ink-faint">已完成 <span data-pgi-done class="font-semibold text-ink tabular-nums">0</span> / 4 個專案</p>
+  </div>
+  <div class="divide-y divide-line">
+${[['官網改版 2026', '王', 'bg-sky-500', 62], ['行動 App 2.0', '陳', 'bg-amber-500', 100], ['客服系統導入', '林', 'bg-pink-500', 18], ['資料倉儲遷移', '黃', 'bg-emerald-500', 84]].map(([n, a, c, v]) => `    <div data-pgi data-value="${v}" class="group grid grid-cols-[1fr_auto] sm:grid-cols-[minmax(0,1.2fr)_32px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-3.5">
+      <p class="text-sm font-medium text-ink truncate">${n}</p>
+      <span class="hidden sm:grid w-7 h-7 rounded-full ${c} text-white place-items-center text-[11px] font-semibold">${a}</span>
+      <div class="col-span-2 sm:col-span-1 row-start-2 sm:row-start-auto h-2 rounded-full bg-subtle overflow-hidden"><div data-pgi-bar class="h-full rounded-full transition-all duration-500" style="width:${v}%"></div></div>
+      <div class="flex items-center justify-end gap-1 min-w-[132px]">
+        <button type="button" data-pgi-trigger onclick="UIK.pgiEdit(this)" aria-label="編輯 ${n} 的完成度" class="group-data-[editing]:hidden inline-flex items-center gap-1.5 h-8 px-2 rounded-lg hover:bg-subtle"><span data-pgi-num class="text-sm font-semibold tabular-nums text-ink group-data-[tone=emerald]:text-emerald-600 dark:group-data-[tone=emerald]:text-emerald-400">${v}%</span><i class="fa-solid fa-pen text-[10px] text-ink-faint"></i></button>
+        <span class="hidden group-data-[saved]:inline-flex group-data-[editing]:!hidden text-[11px] text-emerald-600 dark:text-emerald-400 animate-fade-up"><i class="fa-solid fa-circle-check mr-0.5"></i>已更新</span>
+        <div class="hidden group-data-[editing]:flex items-center gap-1">
+          <button type="button" onclick="UIK.pgiStep(this,-10)" aria-label="減少 10%" class="w-7 h-8 rounded-md text-[10px] font-semibold text-ink-faint hover:bg-subtle hover:text-ink">-10</button>
+          <span class="flex items-center h-8 px-2 rounded-lg border border-brand-500 ring-4 ring-brand-500/15 has-[[aria-invalid=true]]:border-rose-500 has-[[aria-invalid=true]]:ring-rose-500/15"><input data-pgi-input type="text" inputmode="numeric" aria-label="${n} 完成度（0 到 100）" onkeydown="UIK.pgiKey(event,this)" class="w-8 bg-transparent text-right text-sm font-semibold text-ink tabular-nums focus:outline-none"><span class="text-xs text-ink-faint">%</span></span>
+          <button type="button" onclick="UIK.pgiStep(this,10)" aria-label="增加 10%" class="w-7 h-8 rounded-md text-[10px] font-semibold text-ink-faint hover:bg-subtle hover:text-ink">+10</button>
+          <button type="button" onclick="UIK.pgiSave(this)" aria-label="儲存" class="w-8 h-8 rounded-lg bg-ink text-canvas grid place-items-center"><i class="fa-solid fa-check text-xs"></i></button>
+          <button type="button" onclick="UIK.pgiCancel(this)" aria-label="取消" class="w-8 h-8 rounded-lg border border-line text-ink-soft grid place-items-center hover:bg-subtle"><i class="fa-solid fa-xmark text-xs"></i></button>
+        </div>
+      </div>
+    </div>`).join('\n')}
+  </div>
+  <p class="flex flex-wrap items-center gap-1.5 px-5 py-2.5 border-t border-line bg-subtle/40 text-[11px] text-ink-faint">點擊百分比編輯 · ${kbd('Enter')}儲存 ${kbd('Esc')}取消 ${kbd('Shift')}+${kbd('<i class="fa-solid fa-arrow-up text-[8px]"></i>')}一次調整 10%</p>
+</div>`,
+      },
+      {
+        name: '按鈕式單選下拉（含搜尋）',
+        en: 'Searchable Single Select',
+        tags: ['單選', '搜尋'],
+        spec: [
+          '外觀像一般 select 的觸發按鈕，選取後顯示該選項的彩色圖示與名稱；點擊或按方向鍵 / Enter / 空白鍵展開面板，面板頂部的搜尋框自動取得焦點，並自動捲到目前選取的項目。',
+          '選項依群組（一般部門、技術部門）分類，每個選項有圓角圖示、名稱、右側成員數與已選取的 fa-check；輸入時即時過濾（中文名稱與英文關鍵字都能搜尋），符合字詞以主色粗體標示，群組內沒有符合項目時整組隱藏，全部沒有時顯示「找不到符合的部門」。',
+          '鍵盤：在搜尋框中按上下方向鍵移動高亮、Enter 選取、Esc 關閉並把焦點還給觸發按鈕、Tab 關閉面板。觸發按鈕使用 aria-haspopup="listbox"，搜尋框以 aria-activedescendant 指向目前高亮的選項，並寫入隱藏欄位的值。',
+        ],
+        html: `<div data-ss data-placeholder="選擇部門" class="relative w-80 h-[420px]">
+  <p id="ss-dept-label" class="mb-1.5 text-sm font-medium text-ink">所屬部門</p>
+  <div class="relative">
+    <button type="button" data-ss-trigger onclick="UIK.ssOpen(this)" onkeydown="UIK.ssTrigKey(event,this)" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ss-dept-label" class="relative w-full h-10 pl-3 pr-9 rounded-[10px] border border-line bg-surface text-left text-sm shadow-sm focus:outline-none focus-visible:border-brand-500 focus-visible:ring-4 focus-visible:ring-brand-500/15 aria-expanded:border-brand-500 aria-expanded:ring-4 aria-expanded:ring-brand-500/15 transition">
+      <span data-ss-display class="flex items-center gap-2 truncate text-ink-faint">選擇部門</span>
+      <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-ink-faint"></i>
+    </button>
+    <input type="hidden" name="department">
+    <div data-menu class="hidden absolute left-0 right-0 top-full mt-1.5 z-20 rounded-xl border border-line bg-surface shadow-lift animate-fade-up">
+      <div class="p-2 border-b border-line">${searchBox('data-ss-search role="combobox" aria-expanded="true" aria-controls="ss-dept-list" aria-autocomplete="list" autocomplete="off" oninput="UIK.ssFilter(this)" onkeydown="UIK.ssKey(event,this)"', '搜尋部門')}</div>
+      <div id="ss-dept-list" role="listbox" aria-labelledby="ss-dept-label" class="max-h-60 overflow-y-auto p-1.5 thin-scroll">
+${[['一般部門', [['sales', '業務部', 'sales', 'fa-handshake', 'bg-sky-500', 24], ['mkt', '行銷部', 'marketing', 'fa-bullhorn', 'bg-pink-500', 12], ['hr', '人力資源部', 'hr people', 'fa-users', 'bg-amber-500', 6], ['fin', '財務部', 'finance', 'fa-coins', 'bg-emerald-500', 8]]], ['技術部門', [['eng', '工程部', 'engineering dev', 'fa-code', 'bg-indigo-500', 38], ['design', '設計部', 'design ux', 'fa-pen-nib', 'bg-violet-500', 9], ['data', '資料部', 'data analytics', 'fa-chart-line', 'bg-teal-500', 7], ['it', '資訊部', 'it infra', 'fa-server', 'bg-zinc-600', 5]]]].map(([g, opts]) => `        <div data-ss-group role="group" aria-label="${g}"><p class="px-2.5 pt-2 pb-1 text-[11px] font-semibold text-ink-faint">${g}</p>
+${opts.map(([v, n, k, ic, c, cnt]) => `          <div role="option" id="ss-${v}" data-ss-opt data-value="${v}" data-label="${n}" data-keywords="${k}" aria-selected="${v === 'eng' ? 'true' : 'false'}" onmousedown="event.preventDefault()" onclick="UIK.ssPick(this)" class="group flex items-center gap-2.5 h-10 px-2.5 rounded-lg cursor-pointer hover:bg-subtle data-[active]:bg-subtle"><span data-ss-show class="flex items-center gap-2.5 min-w-0"><span class="w-6 h-6 shrink-0 rounded-md ${c} text-white grid place-items-center text-[10px]"><i class="fa-solid ${ic}"></i></span><span data-ss-text class="text-sm text-ink truncate">${n}</span></span><span class="ml-auto text-[11px] text-ink-faint tabular-nums">${cnt} 人</span><i class="fa-solid fa-check w-3 text-xs text-brand-600 dark:text-brand-400 opacity-0 group-aria-selected:opacity-100"></i></div>`).join('\n')}
+        </div>`).join('\n')}
+        <p data-ss-empty class="hidden px-3 py-6 text-center text-sm text-ink-faint"><i class="fa-solid fa-magnifying-glass-minus block mb-2 text-base"></i>找不到符合的部門</p>
+      </div>
+    </div>
+  </div>
+</div>`,
+      },
+      {
+        name: '遠端搜尋單選（指派成員）',
+        en: 'Async Search Select',
+        tags: ['單選', '非同步搜尋'],
+        spec: [
+          '用於從大量資料中挑選一位成員：觸發按鈕顯示已選成員的頭像、姓名與電子郵件（未選時為 fa-user-plus「指派負責人」），右側有清除按鈕；展開後搜尋框自動聚焦，尚未輸入時顯示「最近選擇」的成員。',
+          '輸入後延遲約 0.45 秒才查詢（debounce，模擬呼叫 API），等待期間顯示三列頭像骨架屏並以 aria-live 宣告「搜尋中…」；結果依姓名、電子郵件或部門比對，符合文字以 amber 底色標示，並顯示「找到 N 位成員」；沒有結果時顯示「找不到「…」」與搜尋建議。',
+          '鍵盤：上下方向鍵移動、Enter 選取、Esc 關閉並把焦點還給觸發按鈕；選取後該成員會被移到「最近選擇」的第一位（最多保留 3 位），並寫入隱藏欄位。',
+        ],
+        html: `<div data-rs data-recent="u2,u5,u7" data-placeholder="指派負責人" class="relative w-[360px] max-w-full h-[420px]">
+  <p class="mb-1.5 text-sm font-medium text-ink">負責人</p>
+  <div class="relative">
+    <button type="button" data-rs-trigger onclick="UIK.rsOpen(this)" onkeydown="if(['ArrowDown','Enter',' '].includes(event.key)){event.preventDefault();UIK.rsOpen(this)}" aria-haspopup="listbox" aria-expanded="false" class="w-full h-11 pl-2.5 pr-10 rounded-[10px] border border-line bg-surface text-left text-sm shadow-sm focus:outline-none focus-visible:border-brand-500 focus-visible:ring-4 focus-visible:ring-brand-500/15 aria-expanded:border-brand-500 aria-expanded:ring-4 aria-expanded:ring-brand-500/15 transition"><span data-rs-display class="flex items-center gap-2 min-w-0"></span></button>
+    <button type="button" data-rs-clear onclick="UIK.rsClear(this)" aria-label="移除負責人" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 grid place-items-center text-ink-faint hover:text-ink"><i class="fa-solid fa-circle-xmark text-xs"></i></button>
+    <input type="hidden" name="assignee">
+    <div data-menu class="hidden absolute left-0 right-0 top-full mt-1.5 z-20 rounded-xl border border-line bg-surface shadow-lift animate-fade-up">
+      <div class="p-2 border-b border-line">${searchBox('data-rs-search role="combobox" aria-expanded="true" aria-controls="rs-results" aria-autocomplete="list" autocomplete="off" oninput="UIK.rsInput(this)" onkeydown="UIK.rsKey(event,this)"', '輸入姓名、電子郵件或部門')}</div>
+      <p data-rs-status class="sr-only" aria-live="polite"></p>
+      <div data-rs-loading class="hidden p-2 space-y-1" aria-hidden="true">${'<div class="flex items-center gap-3 px-2.5 h-12 animate-pulse"><span class="w-8 h-8 rounded-full bg-subtle"></span><span class="flex-1 space-y-1.5"><span class="block h-2.5 w-1/2 rounded bg-subtle"></span><span class="block h-2 w-3/4 rounded bg-subtle"></span></span></div>'.repeat(3)}</div>
+      <div data-rs-results id="rs-results" role="listbox" aria-label="搜尋結果" class="max-h-64 overflow-y-auto p-1.5 thin-scroll"></div>
+    </div>
+  </div>
+  <div data-rs-src hidden>
+${[['u1', '王雅琪', 'yaqi.wang@acme.tw', '產品部', 'bg-sky-500'], ['u2', '陳俊宏', 'junhong.chen@acme.tw', '工程部', 'bg-amber-500'], ['u3', '林佳穎', 'jiaying.lin@acme.tw', '設計部', 'bg-pink-500'], ['u4', '黃志偉', 'zhiwei.huang@acme.tw', '工程部', 'bg-emerald-500'], ['u5', '許承恩', 'chengen.hsu@acme.tw', '技術長室', 'bg-violet-500'], ['u6', '蔡宜庭', 'yiting.tsai@acme.tw', '設計部', 'bg-rose-500'], ['u7', '周品妤', 'pinyu.chou@acme.tw', '行銷部', 'bg-teal-500'], ['u8', '吳承恩', 'chengen.wu@acme.tw', '業務部', 'bg-indigo-500'], ['u9', '鄭雅文', 'yawen.cheng@acme.tw', '人力資源部', 'bg-orange-500'], ['u10', '劉志明', 'zhiming.liu@acme.tw', '財務部', 'bg-lime-600']].map(([v, n, e, d, c]) => `    <span data-rs-item data-value="${v}" data-name="${n}" data-email="${e}" data-dept="${d}" data-color="${c}"></span>`).join('\n')}
+  </div>
+  <p class="mt-2 text-[11px] text-ink-faint"><i class="fa-solid fa-circle-info mr-1"></i>示範以本機資料模擬 0.45 秒的 API 延遲</p>
+</div>`,
+      },
     ],
   });
 })();

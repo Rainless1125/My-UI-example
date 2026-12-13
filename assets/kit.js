@@ -1082,8 +1082,697 @@
         }
       },
 
+      /* ---------- 工作常用：月曆 + 24 小時制時間 [data-dt] ---------- */
+      dtPad(n) {
+        return String(n).padStart(2, '0');
+      },
+      dtFmt(k, h, m) {
+        const d = UIK.dpParse(k);
+        return `${d.getFullYear()}/${UIK.dtPad(d.getMonth() + 1)}/${UIK.dtPad(d.getDate())}（${'日一二三四五六'[d.getDay()]}）${UIK.dtPad(h)}:${UIK.dtPad(m)}`;
+      },
+      dtNowSlot(g) {
+        const step = +g.dataset.step || 5;
+        const n = new Date();
+        let m = Math.ceil(n.getMinutes() / step) * step;
+        let h = n.getHours();
+        if (m >= 60) {
+          m = 0;
+          h++;
+        }
+        if (h > 23) {
+          n.setDate(n.getDate() + 1);
+          h = 0;
+        }
+        return { date: UIK.dpKey(n), h, m };
+      },
+      dtMin(g) {
+        return g.hasAttribute('data-no-past') ? UIK.dtNowSlot(g) : null;
+      },
+      dtFix(g) {
+        const min = UIK.dtMin(g);
+        const d = g._draft;
+        if (min && (d.date < min.date || (d.date === min.date && d.h * 60 + d.m < min.h * 60 + min.m))) {
+          if (d.date < min.date) d.date = min.date;
+          if (d.h * 60 + d.m < min.h * 60 + min.m) {
+            d.h = min.h;
+            d.m = min.m;
+          }
+        }
+      },
+      dtOpen(trigger) {
+        const g = trigger.closest('[data-dt]');
+        const v = g.dataset.value;
+        g._draft = v ? { date: v.slice(0, 10), h: +v.slice(11, 13), m: +v.slice(14, 16) } : UIK.dtNowSlot(g);
+        UIK.dtFix(g);
+        g.dataset.view = g._draft.date.slice(0, 7);
+        UIK.menu(trigger);
+        /* 先顯示浮層再繪製，時、分欄才量得到高度並捲到目前選取的時間 */
+        UIK.dtRender(g, true);
+      },
+      dtNav(btn, delta) {
+        const g = btn.closest('[data-dt]');
+        const v = UIK.dpParse(g.dataset.view);
+        v.setMonth(v.getMonth() + delta);
+        g.dataset.view = UIK.dpKey(v).slice(0, 7);
+        UIK.dtRender(g);
+      },
+      dtPick(btn, part, val) {
+        const g = btn.closest('[data-dt]');
+        if (part === 'date') g._draft.date = val;
+        else g._draft[part] = +val;
+        UIK.dtFix(g);
+        UIK.dtRender(g, part === 'date');
+      },
+      dtRender(g, scroll) {
+        const d = g._draft;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const min = UIK.dtMin(g);
+        const v = UIK.dpParse(g.dataset.view);
+        const y = v.getFullYear();
+        const mo = v.getMonth();
+        g.querySelector('[data-dt-title]').textContent = `${y} 年 ${mo + 1} 月`;
+        let html = '<span></span>'.repeat(new Date(y, mo, 1).getDay());
+        for (let i = 1, n = new Date(y, mo + 1, 0).getDate(); i <= n; i++) {
+          const date = new Date(y, mo, i);
+          const k = UIK.dpKey(date);
+          const sel = d.date === k;
+          const isToday = +date === +today;
+          const dis = min && k < min.date;
+          html += `<button type="button" ${dis ? 'disabled' : ''} ${sel ? 'aria-pressed="true"' : ''} aria-label="${UIK.dpFmt(date)}${isToday ? '，今天' : ''}" onclick="UIK.dtPick(this,'date','${k}')" class="relative mx-auto w-8 h-8 rounded-full text-[13px] tabular-nums transition ${sel ? 'bg-brand-600 text-white font-semibold' : dis ? 'text-ink-faint/40 cursor-not-allowed' : `hover:bg-subtle ${isToday ? 'font-semibold text-brand-600 dark:text-brand-400' : 'text-ink'}`}">${i}${isToday ? `<span class="absolute left-1/2 bottom-0.5 -translate-x-1/2 w-1 h-1 rounded-full ${sel ? 'bg-white' : 'bg-brand-600'}"></span>` : ''}</button>`;
+        }
+        g.querySelector('[data-dt-grid]').innerHTML = html;
+        const prev = g.querySelector('[data-dt-prev]');
+        if (prev && min) prev.disabled = UIK.dpKey(v).slice(0, 7) <= min.date.slice(0, 7);
+        const step = +g.dataset.step || 5;
+        const col = (part, count, inc) => {
+          const box = g.querySelector(`[data-dt-${part === 'h' ? 'hours' : 'mins'}]`);
+          let out = '';
+          for (let x = 0; x < count; x += inc) {
+            const dis = min && d.date === min.date && (part === 'h' ? x < min.h : d.h * 60 + x < min.h * 60 + min.m);
+            const sel = d[part] === x;
+            out += `<button type="button" role="option" aria-selected="${sel}" ${dis ? 'disabled' : ''} onclick="UIK.dtPick(this,'${part}',${x})" class="block w-full h-8 rounded-md text-sm tabular-nums ${sel ? 'bg-brand-600 text-white font-semibold' : dis ? 'text-ink-faint/40 cursor-not-allowed' : 'text-ink hover:bg-subtle'}">${UIK.dtPad(x)}</button>`;
+          }
+          box.innerHTML = out;
+          if (scroll) {
+            const s = box.querySelector('[aria-selected="true"]');
+            if (s) box.scrollTop = s.offsetTop - box.clientHeight / 2 + s.offsetHeight / 2;
+          }
+        };
+        col('h', 24, 1);
+        col('m', 60, step);
+        g.querySelector('[data-dt-preview]').textContent = UIK.dtFmt(d.date, d.h, d.m);
+      },
+      dtNow(btn) {
+        const g = btn.closest('[data-dt]');
+        g._draft = UIK.dtNowSlot(g);
+        g.dataset.view = g._draft.date.slice(0, 7);
+        UIK.dtRender(g, true);
+      },
+      dtClose(g) {
+        g.querySelector('[data-menu]').classList.add('hidden');
+        const t = g.querySelector('[data-dt-trigger]');
+        t.setAttribute('aria-expanded', 'false');
+        t.focus({ preventScroll: true });
+      },
+      dtApply(btn) {
+        const g = btn.closest('[data-dt]');
+        const d = g._draft;
+        g.dataset.value = `${d.date}T${UIK.dtPad(d.h)}:${UIK.dtPad(d.m)}`;
+        UIK.dtShow(g);
+        UIK.dtClose(g);
+      },
+      dtShow(g) {
+        const v = g.dataset.value;
+        const out = g.querySelector('[data-dt-display]');
+        const hidden = g.querySelector('input[type=hidden]');
+        const clear = g.querySelector('[data-dt-clear]');
+        if (v) {
+          out.textContent = UIK.dtFmt(v.slice(0, 10), +v.slice(11, 13), +v.slice(14, 16));
+          out.classList.remove('text-ink-faint');
+        } else {
+          out.textContent = g.dataset.placeholder || '選擇日期與時間';
+          out.classList.add('text-ink-faint');
+        }
+        if (hidden) hidden.value = v || '';
+        if (clear) clear.classList.toggle('hidden', !v);
+      },
+      dtClear(btn) {
+        const g = btn.closest('[data-dt]');
+        delete g.dataset.value;
+        UIK.dtShow(g);
+      },
+
+      /* ---------- 工作常用：分段式日期時間輸入 [data-seg] ---------- */
+      segRange: { y: [1900, 2100], M: [1, 12], d: [1, 31], h: [0, 23], m: [0, 59] },
+      segParts(g) {
+        return [...g.querySelectorAll('[data-seg-part]')];
+      },
+      segMaxDay(g) {
+        const v = (p) => +g.querySelector(`[data-seg-part="${p}"]`).value;
+        return v('y') && v('M') ? new Date(v('y'), v('M'), 0).getDate() : 31;
+      },
+      segMove(input, dir) {
+        const parts = UIK.segParts(input.closest('[data-seg]'));
+        const next = parts[parts.indexOf(input) + dir];
+        if (next) {
+          next.focus();
+          next.select();
+        }
+      },
+      segInput(input) {
+        const p = input.dataset.segPart;
+        const len = p === 'y' ? 4 : 2;
+        input.value = input.value.replace(/\D/g, '').slice(0, len);
+        const v = input.value;
+        const firstMax = { M: 1, d: 3, h: 2, m: 5 }[p];
+        if (v.length === 1 && firstMax !== undefined && +v > firstMax) input.value = '0' + v;
+        if (input.value.length === len) {
+          UIK.segClamp(input);
+          UIK.segMove(input, 1);
+        }
+        UIK.segCheck(input.closest('[data-seg]'));
+      },
+      segClamp(input) {
+        const g = input.closest('[data-seg]');
+        const p = input.dataset.segPart;
+        if (!input.value) return;
+        let [lo, hi] = UIK.segRange[p];
+        if (p === 'd') hi = UIK.segMaxDay(g);
+        const n = Math.min(hi, Math.max(lo, +input.value));
+        input.value = p === 'y' ? String(n) : UIK.dtPad(n);
+      },
+      segKey(e, input) {
+        const g = input.closest('[data-seg]');
+        const p = input.dataset.segPart;
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          let [lo, hi] = UIK.segRange[p];
+          if (p === 'd') hi = UIK.segMaxDay(g);
+          const now = new Date();
+          const base = { y: now.getFullYear(), M: now.getMonth() + 1, d: now.getDate(), h: now.getHours(), m: 0 }[p];
+          let n = input.value === '' ? base : +input.value + (e.key === 'ArrowUp' ? 1 : -1);
+          if (p === 'y') n = Math.min(hi, Math.max(lo, n));
+          else if (n > hi) n = lo;
+          else if (n < lo) n = hi;
+          input.value = p === 'y' ? String(n) : UIK.dtPad(n);
+          if (p === 'y' || p === 'M') {
+            const day = g.querySelector('[data-seg-part="d"]');
+            UIK.segClamp(day);
+          }
+          UIK.segCheck(g);
+        } else if (e.key === 'ArrowRight' && input.selectionStart === input.value.length) {
+          e.preventDefault();
+          UIK.segMove(input, 1);
+        } else if (e.key === 'ArrowLeft' && input.selectionStart === 0) {
+          e.preventDefault();
+          UIK.segMove(input, -1);
+        } else if (e.key === 'Backspace' && !input.value) {
+          e.preventDefault();
+          UIK.segMove(input, -1);
+        }
+      },
+      segBlur(input) {
+        if (input.value && input.dataset.segPart !== 'y') {
+          if (input.value.length === 1) input.value = UIK.dtPad(+input.value);
+          UIK.segClamp(input);
+        }
+        UIK.segCheck(input.closest('[data-seg]'));
+      },
+      segCheck(g) {
+        const v = {};
+        UIK.segParts(g).forEach((i) => (v[i.dataset.segPart] = i.value));
+        const out = g.querySelector('[data-seg-out]');
+        const hidden = g.querySelector('input[type=hidden]');
+        const filled = v.y.length === 4 && v.M && v.d && v.h !== '' && v.m !== '';
+        if (!filled) {
+          g.dataset.state = '';
+          out.textContent = '';
+          if (hidden) hidden.value = '';
+          return;
+        }
+        const date = new Date(+v.y, +v.M - 1, +v.d, +v.h, +v.m);
+        if (date.getMonth() !== +v.M - 1) {
+          g.dataset.state = 'err';
+          out.textContent = `${+v.M} 月沒有 ${+v.d} 日`;
+          return;
+        }
+        const t = new Date();
+        t.setHours(0, 0, 0, 0);
+        const day = new Date(date);
+        day.setHours(0, 0, 0, 0);
+        const diff = Math.round((day - t) / 86400000);
+        const rel = diff === 0 ? '今天' : diff === 1 ? '明天' : diff === -1 ? '昨天' : diff > 0 ? `${diff} 天後` : `${-diff} 天前`;
+        g.dataset.state = 'ok';
+        out.textContent = `${date.getFullYear()} 年 ${date.getMonth() + 1} 月 ${date.getDate()} 日 星期${'日一二三四五六'[date.getDay()]} ${UIK.dtPad(date.getHours())}:${UIK.dtPad(date.getMinutes())} · ${rel}`;
+        if (hidden) hidden.value = `${v.y}-${UIK.dtPad(+v.M)}-${UIK.dtPad(+v.d)}T${UIK.dtPad(+v.h)}:${UIK.dtPad(+v.m)}`;
+      },
+      segSet(btn, dayOffset, hhmm) {
+        const g = btn.closest('[data-seg]');
+        const d = new Date();
+        d.setDate(d.getDate() + dayOffset);
+        const [h, m] = hhmm.split(':');
+        const val = { y: String(d.getFullYear()), M: UIK.dtPad(d.getMonth() + 1), d: UIK.dtPad(d.getDate()), h, m };
+        UIK.segParts(g).forEach((i) => (i.value = val[i.dataset.segPart]));
+        UIK.segCheck(g);
+      },
+      segClear(btn) {
+        const g = btn.closest('[data-seg]');
+        UIK.segParts(g).forEach((i) => (i.value = ''));
+        UIK.segCheck(g);
+        UIK.segParts(g)[0].focus();
+      },
+
+      /* ---------- 工作常用：圖片上傳（Ctrl+V 貼上）[data-paste] ---------- */
+      imgErr(g, msg) {
+        const e = g.querySelector('[data-img-err]');
+        if (!e) return;
+        e.textContent = msg;
+        e.classList.toggle('hidden', !msg);
+        clearTimeout(g._errTimer);
+        if (msg) g._errTimer = setTimeout(() => e.classList.add('hidden'), 3500);
+      },
+      imgAccept(g, files) {
+        const mb = +g.dataset.maxMb || 5;
+        const list = [...files];
+        const ok = list.filter((f) => /^image\/(png|jpe?g|gif|webp)$/.test(f.type) && f.size <= mb * 1048576);
+        const notImg = list.filter((f) => !/^image\//.test(f.type)).length;
+        const big = list.filter((f) => /^image\//.test(f.type) && f.size > mb * 1048576).length;
+        UIK.imgErr(g, notImg ? '只接受 PNG、JPG、GIF、WebP 圖片' : big ? `圖片超過 ${mb} MB 上限` : '');
+        return ok;
+      },
+      imgDrag(e, el, on) {
+        e.preventDefault();
+        el.toggleAttribute('data-drag', on);
+      },
+      imgDrop(e, el) {
+        e.preventDefault();
+        el.removeAttribute('data-drag');
+        UIK.imgAdd(el.closest('[data-paste]'), e.dataTransfer.files);
+      },
+      imgPick(input) {
+        UIK.imgAdd(input.closest('[data-paste]'), input.files);
+        input.value = '';
+      },
+      imgAdd(g, files) {
+        const ok = UIK.imgAccept(g, files);
+        if (!ok.length) return;
+        if (g.hasAttribute('data-multi')) return UIK.imgsAdd(g, ok);
+        const f = ok[0];
+        if (g._url) URL.revokeObjectURL(g._url);
+        g._url = URL.createObjectURL(f);
+        const img = g.querySelector('[data-img-preview]');
+        img.src = g._url;
+        img.alt = f.name;
+        g.setAttribute('data-has', '');
+        const meta = g.querySelector('[data-img-meta]');
+        const name = g.querySelector('[data-img-name]');
+        if (name) name.textContent = f.name || '剪貼簿圖片.png';
+        meta.textContent = UIK.fqSize(f.size);
+        img.onload = () => (meta.textContent = `${img.naturalWidth} × ${img.naturalHeight} px · ${UIK.fqSize(f.size)}`);
+      },
+      imgRemove(btn) {
+        const g = btn.closest('[data-paste]');
+        if (g._url) URL.revokeObjectURL(g._url);
+        g._url = null;
+        g.querySelector('[data-img-preview]').removeAttribute('src');
+        g.removeAttribute('data-has');
+        g.focus({ preventScroll: true });
+      },
+      imgsAdd(g, files) {
+        const max = +g.dataset.max || 6;
+        const grid = g.querySelector('[data-imgs-grid]');
+        const room = max - grid.querySelectorAll('[data-imgs-tile]').length;
+        if (files.length > room) UIK.imgErr(g, `最多 ${max} 張，已略過 ${files.length - Math.max(room, 0)} 張`);
+        files.slice(0, Math.max(room, 0)).forEach((f) => {
+          const url = URL.createObjectURL(f);
+          const tile = document.createElement('figure');
+          tile.dataset.imgsTile = '';
+          tile._url = url;
+          tile.className = 'group/tile relative aspect-square rounded-xl overflow-hidden border border-line bg-subtle animate-fade-up';
+          tile.innerHTML = `<img src="${url}" alt="${esc(f.name || '貼上的圖片')}" class="w-full h-full object-cover"><span data-imgs-cover class="hidden absolute left-1.5 top-1.5 px-1.5 py-0.5 rounded bg-ink/85 text-canvas text-[10px] font-semibold">封面</span><div class="absolute inset-0 flex items-end justify-center gap-1 p-1.5 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover/tile:opacity-100 group-focus-within/tile:opacity-100 transition"><button type="button" data-imgs-setcover onclick="UIK.imgsCover(this)" aria-label="設為封面" class="h-7 px-2 rounded-md bg-white/90 text-zinc-900 text-[11px] font-medium"><i class="fa-solid fa-star text-[9px] mr-1"></i>封面</button><button type="button" onclick="UIK.imgsRemove(this)" aria-label="刪除這張圖片" class="w-7 h-7 rounded-md bg-white/90 text-rose-600 grid place-items-center"><i class="fa-solid fa-trash-can text-[11px]"></i></button></div>`;
+          grid.insertBefore(tile, grid.querySelector('[data-imgs-add]'));
+        });
+        UIK.imgsSync(g);
+      },
+      imgsCover(btn) {
+        const tile = btn.closest('[data-imgs-tile]');
+        tile.parentElement.prepend(tile);
+        UIK.imgsSync(tile.closest('[data-paste]'));
+      },
+      imgsRemove(btn) {
+        const tile = btn.closest('[data-imgs-tile]');
+        const g = tile.closest('[data-paste]');
+        if (tile._url) URL.revokeObjectURL(tile._url);
+        tile.remove();
+        UIK.imgsSync(g);
+      },
+      imgsSync(g) {
+        const tiles = [...g.querySelectorAll('[data-imgs-tile]')];
+        const max = +g.dataset.max || 6;
+        tiles.forEach((t, i) => {
+          t.querySelector('[data-imgs-cover]').classList.toggle('hidden', i !== 0);
+          t.querySelector('[data-imgs-setcover]').classList.toggle('hidden', i === 0);
+        });
+        g.querySelectorAll('[data-imgs-count]').forEach((c) => (c.textContent = tiles.length));
+        const add = g.querySelector('[data-imgs-add]');
+        if (add) add.classList.toggle('hidden', tiles.length >= max);
+        g.toggleAttribute('data-has', tiles.length > 0);
+      },
+
+      /* ---------- 工作常用：完成進度編輯 [data-pg] / [data-pgi] ---------- */
+      pgTone(v) {
+        return v >= 100 ? ['#10b981', '已完成', 'emerald'] : v >= 70 ? ['#4f46e5', '即將完成', 'brand'] : v >= 30 ? ['#f59e0b', '進行中', 'amber'] : ['#f43f5e', '起步中', 'rose'];
+      },
+      pgClamp(v) {
+        const n = Math.round(+v);
+        return isNaN(n) ? 0 : Math.min(100, Math.max(0, n));
+      },
+      pgSet(g, raw, from) {
+        const v = UIK.pgClamp(raw);
+        g.dataset.value = v;
+        const [color, label, tone] = UIK.pgTone(v);
+        g.style.setProperty('--pc', color);
+        g.style.setProperty('--p', v + '%');
+        const ring = g.querySelector('[data-pg-ring]');
+        if (ring) {
+          const C = 2 * Math.PI * +ring.getAttribute('r');
+          ring.setAttribute('stroke-dasharray', `${((v / 100) * C).toFixed(1)} ${C.toFixed(1)}`);
+          ring.setAttribute('stroke', color);
+        }
+        g.querySelectorAll('[data-pg-num]').forEach((n) => (n.textContent = v));
+        const st = g.querySelector('[data-pg-status]');
+        if (st) {
+          st.textContent = label;
+          st.dataset.tone = tone;
+        }
+        const range = g.querySelector('[data-pg-range]');
+        if (range && from !== 'range') range.value = v;
+        const input = g.querySelector('[data-pg-input]');
+        if (input && from !== 'input') input.value = v;
+        g.querySelectorAll('[data-pg-quick]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.pgQuick === v)));
+        const dirty = String(v) !== g.dataset.saved;
+        g.toggleAttribute('data-dirty', dirty);
+        g.querySelectorAll('[data-pg-save],[data-pg-reset]').forEach((b) => (b.disabled = !dirty));
+      },
+      pgStep(btn, d) {
+        const g = btn.closest('[data-pg]');
+        UIK.pgSet(g, +g.dataset.value + d);
+      },
+      pgSave(btn) {
+        const g = btn.closest('[data-pg]');
+        g.dataset.saved = g.dataset.value;
+        const up = g.querySelector('[data-pg-updated]');
+        if (up) {
+          const n = new Date();
+          up.textContent = `今天 ${UIK.dtPad(n.getHours())}:${UIK.dtPad(n.getMinutes())} 由你更新`;
+        }
+        g.setAttribute('data-just-saved', '');
+        setTimeout(() => g.removeAttribute('data-just-saved'), 1600);
+        UIK.pgSet(g, g.dataset.value);
+      },
+      pgReset(btn) {
+        const g = btn.closest('[data-pg]');
+        UIK.pgSet(g, g.dataset.saved);
+      },
+      pgiPaint(row) {
+        const v = +row.dataset.value;
+        const [color, , tone] = UIK.pgTone(v);
+        row.querySelector('[data-pgi-bar]').style.width = v + '%';
+        row.querySelector('[data-pgi-bar]').style.background = color;
+        row.querySelector('[data-pgi-num]').textContent = v + '%';
+        row.dataset.tone = tone;
+      },
+      pgiEdit(btn) {
+        const row = btn.closest('[data-pgi]');
+        row.setAttribute('data-editing', '');
+        const input = row.querySelector('[data-pgi-input]');
+        input.value = row.dataset.value;
+        input.setAttribute('aria-invalid', 'false');
+        input.focus();
+        input.select();
+      },
+      pgiStep(btn, d) {
+        const input = btn.closest('[data-pgi]').querySelector('[data-pgi-input]');
+        input.value = UIK.pgClamp((+input.value || 0) + d);
+        input.focus();
+      },
+      pgiKey(e, input) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          UIK.pgiSave(input);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          UIK.pgiCancel(input);
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          input.value = UIK.pgClamp((+input.value || 0) + (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 10 : 1));
+        }
+      },
+      pgiSave(el) {
+        const row = el.closest('[data-pgi]');
+        const input = row.querySelector('[data-pgi-input]');
+        const raw = input.value.trim();
+        const n = Number(raw);
+        if (raw === '' || isNaN(n) || n < 0 || n > 100) {
+          input.setAttribute('aria-invalid', 'true');
+          return input.focus();
+        }
+        row.dataset.value = Math.round(n);
+        row.removeAttribute('data-editing');
+        UIK.pgiPaint(row);
+        row.setAttribute('data-saved', '');
+        setTimeout(() => row.removeAttribute('data-saved'), 1500);
+        UIK.pgiAvg(row.closest('[data-pgi-list]'));
+        row.querySelector('[data-pgi-trigger]').focus({ preventScroll: true });
+      },
+      pgiCancel(el) {
+        const row = el.closest('[data-pgi]');
+        row.removeAttribute('data-editing');
+        row.querySelector('[data-pgi-trigger]').focus({ preventScroll: true });
+      },
+      pgiAvg(list) {
+        if (!list) return;
+        const rows = [...list.querySelectorAll('[data-pgi]')];
+        const avg = Math.round(rows.reduce((s, r) => s + +r.dataset.value, 0) / rows.length);
+        list.querySelectorAll('[data-pgi-avg]').forEach((a) => (a.textContent = avg + '%'));
+        const bar = list.querySelector('[data-pgi-avgbar]');
+        if (bar) bar.style.width = avg + '%';
+        list.querySelectorAll('[data-pgi-done]').forEach((d) => (d.textContent = rows.filter((r) => +r.dataset.value >= 100).length));
+      },
+
+      /* ---------- 工作常用：按鈕式單選下拉（含搜尋）[data-ss] ---------- */
+      ssOpts(g) {
+        return [...g.querySelectorAll('[data-ss-opt]')];
+      },
+      ssOpen(trigger) {
+        const g = trigger.closest('[data-ss]');
+        const search = g.querySelector('[data-ss-search]');
+        search.value = '';
+        UIK.ssFilter(search);
+        UIK.menu(trigger);
+        if (!g.querySelector('[data-menu]').classList.contains('hidden')) {
+          search.focus({ preventScroll: true });
+          const sel = UIK.ssOpts(g).find((o) => o.getAttribute('aria-selected') === 'true');
+          if (sel) UIK.ssActive(g, sel);
+        }
+      },
+      ssTrigKey(e, trigger) {
+        if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
+          e.preventDefault();
+          UIK.ssOpen(trigger);
+        }
+      },
+      ssActive(g, opt) {
+        UIK.ssOpts(g).forEach((o) => o.toggleAttribute('data-active', o === opt));
+        const s = g.querySelector('[data-ss-search]');
+        if (opt) {
+          s.setAttribute('aria-activedescendant', opt.id);
+          opt.scrollIntoView({ block: 'nearest' });
+        } else s.removeAttribute('aria-activedescendant');
+      },
+      ssFilter(input) {
+        const g = input.closest('[data-ss]');
+        const q = input.value.trim().toLowerCase();
+        let first = null;
+        let hits = 0;
+        UIK.ssOpts(g).forEach((o) => {
+          const label = o.dataset.label;
+          const idx = label.toLowerCase().indexOf(q);
+          const hit = !q || idx >= 0 || (o.dataset.keywords || '').toLowerCase().includes(q);
+          o.classList.toggle('hidden', !hit);
+          const t = o.querySelector('[data-ss-text]');
+          t.innerHTML = q && idx >= 0 ? esc(label.slice(0, idx)) + '<mark class="bg-transparent text-brand-600 dark:text-brand-400 font-semibold">' + esc(label.slice(idx, idx + q.length)) + '</mark>' + esc(label.slice(idx + q.length)) : esc(label);
+          if (hit) {
+            hits++;
+            if (!first) first = o;
+          }
+        });
+        g.querySelectorAll('[data-ss-group]').forEach((gr) => gr.classList.toggle('hidden', !gr.querySelector('[data-ss-opt]:not(.hidden)')));
+        const empty = g.querySelector('[data-ss-empty]');
+        if (empty) empty.classList.toggle('hidden', hits > 0);
+        UIK.ssActive(g, first);
+      },
+      ssKey(e, input) {
+        const g = input.closest('[data-ss]');
+        const vis = UIK.ssOpts(g).filter((o) => !o.classList.contains('hidden'));
+        const cur = vis.findIndex((o) => o.hasAttribute('data-active'));
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!vis.length) return;
+          const n = vis.length;
+          UIK.ssActive(g, vis[e.key === 'ArrowDown' ? (cur + 1) % n : (cur - 1 + n) % n]);
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (cur >= 0) UIK.ssPick(vis[cur]);
+        } else if (e.key === 'Tab') {
+          UIK.ssClose(g, false);
+        }
+      },
+      ssPick(opt) {
+        const g = opt.closest('[data-ss]');
+        UIK.ssOpts(g).forEach((o) => o.setAttribute('aria-selected', String(o === opt)));
+        g.dataset.value = opt.dataset.value;
+        UIK.ssShow(g);
+        UIK.ssClose(g, true);
+      },
+      ssShow(g) {
+        const sel = UIK.ssOpts(g).find((o) => o.getAttribute('aria-selected') === 'true');
+        const d = g.querySelector('[data-ss-display]');
+        const hidden = g.querySelector('input[type=hidden]');
+        if (sel) {
+          d.innerHTML = sel.querySelector('[data-ss-show]').innerHTML;
+          d.classList.remove('text-ink-faint');
+        } else {
+          d.textContent = g.dataset.placeholder || '請選擇';
+          d.classList.add('text-ink-faint');
+        }
+        if (hidden) hidden.value = sel ? sel.dataset.value : '';
+      },
+      ssClose(g, focus) {
+        g.querySelector('[data-menu]').classList.add('hidden');
+        const t = g.querySelector('[data-ss-trigger]');
+        t.setAttribute('aria-expanded', 'false');
+        if (focus) t.focus({ preventScroll: true });
+      },
+
+      /* ---------- 工作常用：遠端搜尋單選（模擬 API）[data-rs] ---------- */
+      rsSrc(g) {
+        return [...g.querySelectorAll('[data-rs-src] [data-rs-item]')];
+      },
+      rsRow(g, item, q, i) {
+        const hl = (s) => {
+          const idx = q ? s.toLowerCase().indexOf(q) : -1;
+          return idx >= 0 ? esc(s.slice(0, idx)) + '<mark class="bg-amber-300/40 text-ink rounded-sm">' + esc(s.slice(idx, idx + q.length)) + '</mark>' + esc(s.slice(idx + q.length)) : esc(s);
+        };
+        const d = item.dataset;
+        const sel = g.dataset.value === d.value;
+        return `<div role="option" id="rs-${d.value}-${i}" data-rs-opt="${d.value}" aria-selected="${sel}" onmousedown="event.preventDefault()" onclick="UIK.rsPick(this)" class="group flex items-center gap-3 px-2.5 h-12 rounded-lg cursor-pointer hover:bg-subtle data-[active]:bg-subtle"><span class="w-8 h-8 shrink-0 rounded-full ${d.color} text-white grid place-items-center text-xs font-semibold">${esc(d.name[0])}</span><span class="flex-1 min-w-0"><span class="block text-sm text-ink truncate">${hl(d.name)} <span class="text-[11px] text-ink-faint">· ${hl(d.dept)}</span></span><span class="block text-[11px] text-ink-faint truncate">${hl(d.email)}</span></span><i class="fa-solid fa-check text-xs text-brand-600 dark:text-brand-400 opacity-0 group-aria-selected:opacity-100"></i></div>`;
+      },
+      rsOpen(trigger) {
+        const g = trigger.closest('[data-rs]');
+        UIK.menu(trigger);
+        if (!g.querySelector('[data-menu]').classList.contains('hidden')) {
+          const s = g.querySelector('[data-rs-search]');
+          s.value = '';
+          UIK.rsRender(g, '');
+          s.focus({ preventScroll: true });
+        }
+      },
+      rsInput(input) {
+        const g = input.closest('[data-rs]');
+        const q = input.value.trim().toLowerCase();
+        clearTimeout(g._timer);
+        if (!q) return UIK.rsRender(g, '');
+        g.querySelector('[data-rs-loading]').classList.remove('hidden');
+        g.querySelector('[data-rs-results]').classList.add('hidden');
+        g.querySelector('[data-rs-status]').textContent = '搜尋中…';
+        g._timer = setTimeout(() => UIK.rsRender(g, q), +g.dataset.delay || 450);
+      },
+      rsRender(g, q) {
+        const box = g.querySelector('[data-rs-results]');
+        g.querySelector('[data-rs-loading]').classList.add('hidden');
+        box.classList.remove('hidden');
+        const status = g.querySelector('[data-rs-status]');
+        let items;
+        let head;
+        if (!q) {
+          const recent = (g.dataset.recent || '').split(',').filter(Boolean);
+          items = recent.map((id) => UIK.rsSrc(g).find((i) => i.dataset.value === id)).filter(Boolean);
+          head = '最近選擇';
+        } else {
+          items = UIK.rsSrc(g).filter((i) => [i.dataset.name, i.dataset.email, i.dataset.dept].join(' ').toLowerCase().includes(q));
+          head = `找到 ${items.length} 位成員`;
+        }
+        status.textContent = q ? head : '';
+        box.innerHTML = items.length
+          ? `<p class="px-2.5 pt-1.5 pb-1 text-[11px] font-semibold text-ink-faint">${head}</p>` + items.map((it, i) => UIK.rsRow(g, it, q, i)).join('')
+          : `<div class="px-3 py-6 text-center text-sm text-ink-faint"><i class="fa-solid fa-user-slash block mb-2 text-base"></i>找不到「${esc(q)}」<p class="mt-1 text-xs">可以試試輸入姓名、電子郵件或部門</p></div>`;
+        const first = box.querySelector('[data-rs-opt]');
+        if (first) first.setAttribute('data-active', '');
+      },
+      rsKey(e, input) {
+        const g = input.closest('[data-rs]');
+        const opts = [...g.querySelectorAll('[data-rs-results] [data-rs-opt]')];
+        const cur = opts.findIndex((o) => o.hasAttribute('data-active'));
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!opts.length) return;
+          const n = opts.length;
+          const next = e.key === 'ArrowDown' ? (cur + 1) % n : (cur - 1 + n) % n;
+          opts.forEach((o, i) => o.toggleAttribute('data-active', i === next));
+          opts[next].scrollIntoView({ block: 'nearest' });
+          input.setAttribute('aria-activedescendant', opts[next].id);
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (cur >= 0) UIK.rsPick(opts[cur]);
+        }
+      },
+      rsPick(opt) {
+        const g = opt.closest('[data-rs]');
+        const id = opt.dataset.rsOpt;
+        g.dataset.value = id;
+        const recent = [id, ...(g.dataset.recent || '').split(',').filter((x) => x && x !== id)].slice(0, 3);
+        g.dataset.recent = recent.join(',');
+        UIK.rsShow(g);
+        g.querySelector('[data-menu]').classList.add('hidden');
+        const t = g.querySelector('[data-rs-trigger]');
+        t.setAttribute('aria-expanded', 'false');
+        t.focus({ preventScroll: true });
+      },
+      rsShow(g) {
+        const item = UIK.rsSrc(g).find((i) => i.dataset.value === g.dataset.value);
+        const d = g.querySelector('[data-rs-display]');
+        const clear = g.querySelector('[data-rs-clear]');
+        const hidden = g.querySelector('input[type=hidden]');
+        if (item) {
+          const x = item.dataset;
+          d.innerHTML = `<span class="w-6 h-6 shrink-0 rounded-full ${x.color} text-white grid place-items-center text-[10px] font-semibold">${esc(x.name[0])}</span><span class="truncate text-ink">${esc(x.name)}</span><span class="truncate text-xs text-ink-faint">${esc(x.email)}</span>`;
+        } else d.innerHTML = `<i class="fa-solid fa-user-plus text-xs text-ink-faint"></i><span class="text-ink-faint">${esc(g.dataset.placeholder || '指派負責人')}</span>`;
+        if (clear) clear.classList.toggle('hidden', !item);
+        if (hidden) hidden.value = item ? item.dataset.value : '';
+      },
+      rsClear(btn) {
+        const g = btn.closest('[data-rs]');
+        delete g.dataset.value;
+        UIK.rsShow(g);
+        g.querySelector('[data-rs-trigger]').focus({ preventScroll: true });
+      },
+
       init(root) {
         const r = root || document;
+        r.querySelectorAll('[data-dt]').forEach((g) => UIK.dtShow(g));
+        r.querySelectorAll('[data-seg]').forEach((g) => UIK.segCheck(g));
+        r.querySelectorAll('[data-paste][data-multi]').forEach((g) => UIK.imgsSync(g));
+        r.querySelectorAll('[data-pg]').forEach((g) => {
+          if (g.dataset.saved === undefined) g.dataset.saved = g.dataset.value;
+          UIK.pgSet(g, g.dataset.value);
+        });
+        r.querySelectorAll('[data-pgi]').forEach((row) => UIK.pgiPaint(row));
+        r.querySelectorAll('[data-pgi-list]').forEach((l) => UIK.pgiAvg(l));
+        r.querySelectorAll('[data-ss]').forEach((g) => UIK.ssShow(g));
+        r.querySelectorAll('[data-rs]').forEach((g) => UIK.rsShow(g));
         r.querySelectorAll('[data-cb]').forEach((g) => UIK.cbRestore(g));
         r.querySelectorAll('[data-tg]').forEach((g) => UIK.tgSync(g));
         r.querySelectorAll('[data-tf]').forEach((g) => UIK.tfSync(g));
@@ -1110,20 +1799,40 @@
       if (t) t.setAttribute('aria-expanded', 'false');
     };
     document.addEventListener('click', (e) => {
+      /* 被點擊的元素若已在元件重繪時移除（例如月曆日期），代表點擊發生在元件內，不視為外部點擊 */
+      if (!e.target.isConnected) return;
       document.querySelectorAll('[data-menu]:not(.hidden):not([data-static])').forEach((m) => {
         if (!m.parentElement.contains(e.target)) closeMenu(m);
       });
     });
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      const open = [...document.querySelectorAll('[data-ms] [data-menu]:not(.hidden), [data-dp] [data-menu]:not(.hidden)')];
+      const open = [...document.querySelectorAll(['ms', 'dp', 'dt', 'ss', 'rs'].map((k) => `[data-${k}] [data-menu]:not(.hidden)`).join(','))];
       open.forEach((m) => {
         closeMenu(m);
-        const t = m.parentElement.querySelector(':scope > [data-ms-trigger], :scope > [data-dp-trigger]');
+        const t = m.parentElement.querySelector(':scope > [data-ms-trigger], :scope > [data-dp-trigger], :scope > [data-dt-trigger], :scope > [data-ss-trigger], :scope > [data-rs-trigger]');
         if (t) t.focus({ preventScroll: true });
       });
       if (open.length) e.stopPropagation();
     }, true);
+    /* Ctrl+V 貼上圖片：送到目前聚焦或滑鼠所在的 [data-paste] 區塊 */
+    let pasteZone = null;
+    document.addEventListener('pointerover', (e) => {
+      const z = e.target.closest && e.target.closest('[data-paste]');
+      if (z) pasteZone = z;
+    });
+    document.addEventListener('paste', (e) => {
+      const active = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-paste]');
+      const zone = active || (pasteZone && pasteZone.isConnected && pasteZone.matches(':hover') ? pasteZone : null);
+      if (!zone) return;
+      const files = [...((e.clipboardData && e.clipboardData.files) || [])];
+      if (!files.length) {
+        if (active) UIK.imgErr(zone, '剪貼簿裡沒有圖片，請先複製或截圖');
+        return;
+      }
+      e.preventDefault();
+      UIK.imgAdd(zone, files);
+    });
     /* 視窗尺寸改變時只重新計算滑動指示條，避免重設使用者正在輸入或已選取的狀態 */
     window.addEventListener('resize', () => document.querySelectorAll('[data-pick]').forEach((g) => UIK.indicator(g)));
     window.UIK = UIK;
